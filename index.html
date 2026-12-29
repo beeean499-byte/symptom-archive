@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>증상일지 — 타임스탬프 아카이브</title>
+  <style>
+    :root {
+      --bg: #f6f3ff;
+      --card: #ffffff;
+      --soft: #ede7fe;
+      --border: #ddd3fc;
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --text: #231942;
+      --muted: #6b6385;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.45;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 14px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--primary-dark); }
+    .top-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--soft); color: var(--primary-dark);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 1.05fr 0.95fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary-dark); }
+    .sec { margin-bottom: 14px; }
+    .sec-title { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 7px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: #faf8ff; font-size: 13px; cursor: pointer; user-select: none;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .safety-box {
+      background: var(--danger-bg); border: 1px solid #fecaca;
+      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .safety-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    input[type="range"], select, textarea, input[type="text"], input[type="password"] {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 13px; font-family: inherit; background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tab {
+      flex: 1; text-align: center; padding: 9px; border-radius: 10px;
+      border: 1px solid var(--border); background: #faf8ff; font-weight: 700;
+      font-size: 13px; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi div {
+      background: var(--soft); border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .kpi b { display: block; font-size: 17px; color: var(--primary-dark); }
+    .kpi span { font-size: 11px; color: var(--muted); }
+    .log-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .log-item {
+      border: 1px solid var(--border); background: #fcfbff; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px;
+    }
+    .log-time { font-size: 12px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; }
+    .badge {
+      display: inline-block; background: var(--soft); color: var(--primary-dark);
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; margin: 2px 4px 2px 0;
+    }
+    .badge.warn { background: #fee2e2; color: var(--danger); font-weight: 700; }
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(35,25,66,0.45);
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 420px;
+      border: 1px solid var(--border);
+    }
+    .status { font-size: 12px; color: var(--primary-dark); margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>💜 증상일지 타임스탬프 아카이브</h1>
+      <div style="font-size:12px;color:var(--muted)" id="nowClock"></div>
+    </div>
+    <div class="top-btns">
+      <button class="btn" onclick="syncFromSheet()">시트 불러오기</button>
+      <button class="btn" onclick="openSettings()">시트 연동 설정</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 좌측: 빠른 상태 기록 -->
+    <section class="card">
+      <h2>상태 기록 (원터치 스냅샷)</h2>
+
+      <div class="sec">
+        <div class="sec-title">인지·각성</div>
+        <div class="chips" id="cogChips">
+          <span class="chip">멍함</span><span class="chip">집중력 저하</span>
+          <span class="chip">과사고</span><span class="chip">반추</span>
+          <span class="chip">현실감 저하</span><span class="chip">피주시감·존재감</span>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">기분·정서 (강도: <span id="moodVal">3</span>/5)</div>
+        <div class="chips" id="moodChips" style="margin-bottom:8px;">
+          <span class="chip">급격한 저하</span><span class="chip">우울·무기력</span>
+          <span class="chip">불안·초조</span><span class="chip">짜증·분노</span>
+          <span class="chip">고조·충동</span><span class="chip">혼재·불안정</span>
+        </div>
+        <input type="range" id="moodScore" min="1" max="5" value="3"
+          oninput="document.getElementById('moodVal').textContent=this.value" />
+      </div>
+
+      <div class="sec">
+        <div class="sec-title">신체·수면 &amp; 일상관리</div>
+        <div class="chips" id="bodyChips" style="margin-bottom:6px;">
+          <span class="chip">수면 부족</span><span class="chip">과다 수면</span>
+          <span class="chip">심한 피로</span><span class="chip">두통·신체통증</span>
+        </div>
+        <div class="chips" id="routineChips">
+          <span class="chip">약 복용 O</span><span class="chip">식사 O</span>
+          <span class="chip">수면 O</span><span class="chip">외출 O</span>
+        </div>
+      </div>
+
+      <div class="safety-box">
+        <div class="sec-title" style="color:var(--danger);margin-bottom:2px;">안전 관련 (자살사고 · 자해사고)</div>
+        <div class="safety-row">
+          <div>
+            <label>자살사고 빈도 (0~5)</label>
+            <select id="sFreq"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </div>
+          <div>
+            <label>자살사고 위험도 (0~5)</label>
+            <select id="sRisk"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </div>
+          <div>
+            <label>자해사고 빈도 (0~5)</label>
+            <select id="hFreq"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+          </div>
+          <div>
