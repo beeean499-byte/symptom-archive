@@ -593,7 +593,7 @@
   <div class="modal-box">
     <h2 class="card-title" style="margin-bottom:12px;">구글 시트 연동 설정</h2>
     <label class="field-label" style="color:var(--text);" for="cfgUrl">Apps Script 배포 URL</label>
-    <input type="text" id="cfgUrl" placeholder="[suspicious link removed]" style="margin-bottom:12px;" />
+    <input type="text" id="cfgUrl" placeholder="[suspicious link removed]..." style="margin-bottom:12px;" />
     <label class="field-label" style="color:var(--text);" for="cfgKey">비밀번호 (SECRET_KEY)</label>
     <input type="password" id="cfgKey" placeholder="Apps Script에 설정한 비밀번호" style="margin-bottom:16px;" />
     <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -864,7 +864,11 @@
         const dt = new Date(r[0]);
         const cStr = String(r[1] || "");
         const mStr = String(r[2] || "");
+        const bStr = String(r[3] || "");
         const safetyStr = String(r[4] || "");
+        const routineStr = String(r[5] || "");
+        const profStr = String(r[6] || "");
+        const sooStr = String(r[7] || "");
         const isNight = cStr.indexOf("[하루 끝") !== -1;
         const fMatch = mStr.match(/\\[(\d)단계:\s*([^\\]]+)\]/) || mStr.match(/강도\s*(\d)/);
         const sNums = safetyStr.match(/\d/g) || [];
@@ -877,11 +881,11 @@
           mood: mStr,
           funcLevel: fMatch ? Number(fMatch[1]) : null,
           funcLabel: (fMatch && fMatch[2]) ? fMatch[2] : "",
-          body: r[3] || "",
+          body: bStr,
           safety: safetyStr,
-          routine: r[5] || "",
-          profMemo: r[6] || "",
-          sooyeonMemo: r[7] || "",
+          routine: routineStr,
+          profMemo: profStr,
+          sooyeonMemo: sooStr,
           maxRisk: maxR
         };
       });
