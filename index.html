@@ -1855,6 +1855,982 @@
     initApp();
   }
 })();
-</script>
+ <script>
+(function () {
+  "use strict";
+
+  var LS_LOGS = "symptom_logs_v5";
+  var LS_CFG = "symptom_sheet_cfg_v5";
+  var LS_MEMO = "symptom_memos_v5";
+  var currentFilter = "7d";
+  var selectedFuncLevel = 1;
+  var selectedFuncLabel = "일상 유지 가능";
+  var selectedAnxietyLevel = 0;
+  var selectedAnxietyLabel = "불안 없음";
+  var selectedStressLevel = 0;
+  var selectedStressLabel = "스트레스 없음";
+  var selectedFatigueLevel = 0;
+  var selectedFatigueLabel = "피로 없음";
+  var editingNightId = null;
+  var editingSnapId = null;
+  var memoryStore = {};
+
+  function at(arr, n) {
+    if (!arr || typeof arr.slice !== "function") return undefined;
+    var i = n < 0 ? arr.length + n : n;
+    if (i < 0 || i >= arr.length) return undefined;
+    return arr.slice(i, i + 1).shift();
+  }
+
+  function getStorage(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return memoryStore[key] || null; }
+  }
+  function setStorage(key, val) {
+    memoryStore[key] = val;
+    try { window.localStorage.setItem(key, val); } catch (e) {}
+  }
+  function safeParse(str, fallback) {
+    try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; }
+  }
+  function makeId() {
+    return "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  }
+  function loadLogs() {
+    var logs = safeParse(getStorage(LS_LOGS), []);
+    var changed = false;
+    logs.forEach(function (l) {
+      if (!l.id) { l.id = makeId(); changed = true; }
+    });
+    if (changed) setStorage(LS_LOGS, JSON.stringify(logs));
+    return logs;
+  }
+  function escapeHtml(text) {
+    return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function byId(id) { return document.getElementById(id); }
+  function onClick(id, handler) {
+    var el = byId(id);
+    if (el) el.addEventListener("click", handler);
+  }
+  function setToggleCardState(card, state) {
+    var next = (state === "O" || state === "모르겠음") ? state : "X";
+    card.setAttribute("data-state", next);
+    card.classList.remove("done", "unknown");
+    var stateEl = card.querySelector(".t-state");
+    if (next === "O") {
+      card.classList.add("done");
+      if (stateEl) stateEl.textContent = "완료 (O)";
+    } else if (next === "모르겠음") {
+      card.classList.add("unknown");
+      if (stateEl) stateEl.textContent = "모르겠음";
+    } else {
+      if (stateEl) stateEl.textContent = "미완료 (X)";
+    }
+  }
+  function setSelectByLabel(id, label) {
+    var el = byId(id);
+    if (!el) return;
+    var target = String(label || "").trim();
+    for (var i = 0; i < el.options.length; i++) {
+      if (el.options.item(i).textContent.trim() === target) {
+        el.selectedIndex = i;
+        return;
+      }
+    }
+    el.value = "0";
+  }
+
+  function initApp() {
+    function updateClock() {
+      var el = byId("nowClock");
+      if (el) el.textContent = new Date().toLocaleString("ko-KR");
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.querySelectorAll(".chips").forEach(function (group) {
+      var isSingle = group.getAttribute("data-single") === "true";
+      var chips = group.querySelectorAll(".chip");
+      chips.forEach(function (el) {
+        el.addEventListener("click", function () {
+          if (isSingle) {
+            var wasActive = el.classList.contains("active");
+            chips.forEach(function (c) { c.classList.remove("active"); });
+            var durInput = byId("napDuration");
+            if (!wasActive) {
+              el.classList.add("active");
+              var val = el.getAttribute("data-nap");
+              if (val && durInput) durInput.value = val;
+            } else if (durInput) {
+              durInput.value = "";
+            }
+            return;
+          }
+          var isUnknown = el.textContent.trim() === "모르겠음";
+          if (isUnknown) {
+            var willActive = !el.classList.contains("active");
+            chips.forEach(function (c) { c.classList.remove("active"); });
+            if (willActive) el.classList.add("active");
+          } else {
+            el.classList.toggle("active");
+            chips.forEach(function (c) {
+              if (c.textContent.trim() === "모르겠음") c.classList.remove("active");
+            });
+          }
+        });
+      });
+    });
+
+    var napDurEl = byId("napDuration");
+    if (napDurEl) {
+      napDurEl.addEventListener("input", function () {
+        document.querySelectorAll("#napDurChips .chip").forEach(function (c) { c.classList.remove("active"); });
+      });
+    }
+
+    document.querySelectorAll(".toggle-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        var cur = card.getAttribute("data-state") || "X";
+        var next = "O";
+        if (cur === "X") next = "O";
+        else if (cur === "O") next = "모르겠음";
+        else next = "X";
+        setToggleCardState(card, next);
+      });
+    });
+
+    function setFuncLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#funcLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedFuncLevel = Number(matched.getAttribute("data-level"));
+        selectedFuncLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+    document.querySelectorAll("#funcLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { setFuncLevel(btn.getAttribute("data-level")); });
+    });
+
+    function setAnxietyLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#anxietyLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedAnxietyLevel = Number(matched.getAttribute("data-level"));
+        selectedAnxietyLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+    document.querySelectorAll("#anxietyLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { setAnxietyLevel(btn.getAttribute("data-level")); });
+    });
+
+    function setStressLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#stressLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedStressLevel = Number(matched.getAttribute("data-level"));
+        selectedStressLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+    document.querySelectorAll("#stressLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { setStressLevel(btn.getAttribute("data-level")); });
+    });
+
+    function setFatigueLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#fatigueLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedFatigueLevel = Number(matched.getAttribute("data-level"));
+        selectedFatigueLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+    document.querySelectorAll("#fatigueLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () { setFatigueLevel(btn.getAttribute("data-level")); });
+    });
+
+    function switchView(target) {
+      var snap = byId("viewSnapshot");
+      var night = byId("viewNight");
+      var clinic = byId("viewClinic");
+      if (snap) snap.classList.toggle("view-hidden", target !== "snap");
+      if (night) night.classList.toggle("view-hidden", target !== "night");
+      if (clinic) clinic.classList.toggle("view-hidden", target !== "clinic");
+
+      var dSnap = byId("dSegSnapshot");
+      var dNight = byId("dSegNight");
+      var mSnap = byId("mNavSnap");
+      var mNight = byId("mNavNight");
+      var mClinic = byId("mNavClinic");
+      if (dSnap) dSnap.classList.toggle("active", target === "snap");
+      if (dNight) dNight.classList.toggle("active", target === "night");
+      if (mSnap) mSnap.classList.toggle("active", target === "snap");
+      if (mNight) mNight.classList.toggle("active", target === "night");
+      if (mClinic) mClinic.classList.toggle("active", target === "clinic");
+    }
+
+    onClick("dSegSnapshot", function () { switchView("snap"); });
+    onClick("dSegNight", function () { switchView("night"); });
+    onClick("mNavSnap", function () { switchView("snap"); });
+    onClick("mNavNight", function () { switchView("night"); });
+    onClick("mNavClinic", function () { switchView("clinic"); });
+
+    function switchClinician(who) {
+      var tProf = byId("tabProf");
+      var tSoo = byId("tabSoo");
+      var pProf = byId("paneProf");
+      var pSoo = byId("paneSoo");
+      if (tProf) tProf.classList.toggle("active", who === "prof");
+      if (tSoo) tSoo.classList.toggle("active", who === "soo");
+      if (pProf) pProf.style.display = who === "prof" ? "block" : "none";
+      if (pSoo) pSoo.style.display = who === "soo" ? "block" : "none";
+    }
+    onClick("tabProf", function () { switchClinician("prof"); });
+    onClick("tabSoo", function () { switchClinician("soo"); });
+
+    document.querySelectorAll(".f-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".f-btn").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-range") || "7d";
+        renderAll();
+      });
+    });
+
+    function getSelectedChips(containerId) {
+      return Array.from(document.querySelectorAll("#" + containerId + " .chip.active")).map(function (c) {
+        return c.textContent.trim();
+      });
+    }
+
+    function resetSnapForm() {
+      editingSnapId = null;
+      document.querySelectorAll("#cogChips .chip, #moodChips .chip, #safetyChips .chip, #napDurChips .chip").forEach(function (c) {
+        c.classList.remove("active");
+      });
+      setFuncLevel(1); setAnxietyLevel(0); setStressLevel(0); setFatigueLevel(0);
+      if (byId("sFreq")) byId("sFreq").value = "0";
+      if (byId("sRisk")) byId("sRisk").value = "0";
+      if (byId("hFreq")) byId("hFreq").value = "0";
+      if (byId("hRisk")) byId("hRisk").value = "0";
+      if (byId("napTime")) byId("napTime").value = "";
+      if (byId("napDuration")) byId("napDuration").value = "";
+      if (byId("snapNote")) byId("snapNote").value = "";
+      if (byId("snapEditBanner")) byId("snapEditBanner").style.display = "none";
+      if (byId("btnSaveSnap")) byId("btnSaveSnap").textContent = "지금 시각으로 타임스탬프 저장";
+    }
+
+    function startEditSnap(logItem) {
+      editingSnapId = logItem.id;
+      var cogSet = {};
+      String(logItem.cog || "").split(",").forEach(function (s) {
+        var t = s.trim();
+        if (t && t !== "특이사항 없음") cogSet[t] = true;
+      });
+      document.querySelectorAll("#cogChips .chip").forEach(function (c) {
+        c.classList.toggle("active", !!cogSet[c.textContent.trim()]);
+      });
+
+      var rawMood = String(logItem.mood || "");
+      var moodTagStr = rawMood
+        .replace(/\s*·?\s*불안\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*불안:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*스트레스\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*스트레스:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*피로도\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*피로도:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*\\(\d단계:\s*[^)]+\\)/g, "")
+        .replace(/\s*·?\s*모르겠음\s*$/g, "")
+        .replace(/^\s*·\s*|\s*·\s*$/g, "")
+        .trim();
+      if (logItem.funcLevel == null && rawMood.trim() === "모르겠음") moodTagStr = "";
+      var moodSet = {};
+      moodTagStr.split(",").forEach(function (s) {
+        var t = s.trim();
+        if (t) moodSet[t] = true;
+      });
+      document.querySelectorAll("#moodChips .chip").forEach(function (c) {
+        c.classList.toggle("active", !!moodSet[c.textContent.trim()]);
+      });
+
+      setFuncLevel(logItem.funcLevel != null ? logItem.funcLevel : 0);
+
+      if (logItem.anxietyLevel !== undefined) {
+        setAnxietyLevel(logItem.anxietyLevel != null ? logItem.anxietyLevel : -1);
+      } else {
+        var anxMatch = rawMood.match(/불안\s*(\d)단계\\(/);
+        if (anxMatch) setAnxietyLevel(Number(at(anxMatch, 1)));
+        else if (rawMood.indexOf("불안: 모르겠음") !== -1) setAnxietyLevel(-1);
+        else setAnxietyLevel(0);
+      }
+
+      if (logItem.stressLevel !== undefined) {
+        setStressLevel(logItem.stressLevel != null ? logItem.stressLevel : -1);
+      } else {
+        var stressMatch = rawMood.match(/스트레스\s*(\d)단계\(/);
+        if (stressMatch) setStressLevel(Number(at(stressMatch, 1)));
+        else if (rawMood.indexOf("스트레스: 모르겠음") !== -1) setStressLevel(-1);
+        else setStressLevel(0);
+      }
+
+      if (logItem.fatigueLevel !== undefined) {
+        setFatigueLevel(logItem.fatigueLevel != null ? logItem.fatigueLevel : -1);
+      } else {
+        var fatMatch = rawMood.match(/피로도\s*(\d)단계\(/);
+        if (fatMatch) setFatigueLevel(Number(at(fatMatch, 1)));
+        else if (rawMood.indexOf("피로도: 모르겠음") !== -1) setFatigueLevel(-1);
+        else setFatigueLevel(0);
+      }
+
+      var safetyStr = String(logItem.safety || "");
+      var safetyPrefix = (at(safetyStr.split("자살사고("), 0) || "").replace(/·\s*$/, "");
+      var safetySet = {};
+      safetyPrefix.split(",").forEach(function (s) {
+        var t = s.trim();
+        if (t) safetySet[t] = true;
+      });
+      document.querySelectorAll("#safetyChips .chip").forEach(function (c) {
+        c.classList.toggle("active", !!safetySet[c.textContent.trim()]);
+      });
+
+      var sMatch = safetyStr.match(/자살사고\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+?)\\),\s*자해사고\\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+)\\)$/);
+      if (sMatch) {
+        if (byId("sFreq")) byId("sFreq").value = at(sMatch, 1) === "모르겠음" ? "-1" : at(sMatch, 1);
+        setSelectByLabel("sRisk", at(sMatch, 2));
+        if (byId("hFreq")) byId("hFreq").value = at(sMatch, 3) === "모르겠음" ? "-1" : at(sMatch, 3);
+        setSelectByLabel("hRisk", at(sMatch, 4));
+      } else {
+        if (byId("sFreq")) byId("sFreq").value = "0";
+        if (byId("sRisk")) byId("sRisk").value = "0";
+        if (byId("hFreq")) byId("hFreq").value = "0";
+        if (byId("hRisk")) byId("hRisk").value = "0";
+      }
+
+      var bodyStr = String(logItem.body || "");
+      var napTimeVal = logItem.napTime || "";
+      if (!napTimeVal) {
+        var ntMatch = bodyStr.match(/(\d{2}:\d{2})\s*취침/);
+        if (ntMatch) napTimeVal = at(ntMatch, 1);
+      }
+      var napDurVal = logItem.napDuration != null ? String(logItem.napDuration) : "";
+      if (!napDurVal) {
+        var ndMatch = bodyStr.match(/([\d.]+)\s*시간/);
+        if (ndMatch) napDurVal = at(ndMatch, 1);
+      }
+      if (byId("napTime")) byId("napTime").value = napTimeVal;
+      if (byId("napDuration")) byId("napDuration").value = napDurVal;
+      document.querySelectorAll("#napDurChips .chip").forEach(function (c) {
+        c.classList.toggle("active", napDurVal !== "" && c.getAttribute("data-nap") === napDurVal);
+      });
+
+      var noteVal = String(logItem.routine || "").replace(/^메모:\s*/, "");
+      if (byId("snapNote")) byId("snapNote").value = noteVal;
+      if (byId("snapEditTime")) byId("snapEditTime").textContent = logItem.time || "";
+      if (byId("snapEditBanner")) byId("snapEditBanner").style.display = "flex";
+      if (byId("btnSaveSnap")) byId("btnSaveSnap").textContent = "수정 내용 저장";
+      if (byId("snapStatus")) byId("snapStatus").textContent = "";
+
+      switchView("snap");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    onClick("btnCancelSnapEdit", function () {
+      resetSnapForm();
+      if (byId("snapStatus")) byId("snapStatus").textContent = "편집이 취소되었습니다.";
+    });
+
+    function resetNightForm() {
+      editingNightId = null;
+      document.querySelectorAll("#routineToggles .toggle-card").forEach(function (card) {
+        setToggleCardState(card, "X");
+      });
+      document.querySelectorAll("#bodyChips .chip").forEach(function (c) { c.classList.remove("active"); });
+      if (byId("nightReview")) byId("nightReview").value = "";
+      if (byId("nightEditBanner")) byId("nightEditBanner").style.display = "none";
+      if (byId("btnSaveNight")) byId("btnSaveNight").textContent = "오늘 하루 끝 회고 저장";
+    }
+
+    function startEditNight(logItem) {
+      editingNightId = logItem.id;
+      var rawRoutine = String(logItem.routine || "");
+      var splitIdx = rawRoutine.indexOf(" | 회고: ");
+      var routinePart = splitIdx !== -1 ? rawRoutine.slice(0, splitIdx) : rawRoutine;
+      var reviewPart = splitIdx !== -1 ? rawRoutine.slice(splitIdx + 7) : "";
+      if (splitIdx === -1 && rawRoutine.indexOf("회고: ") === 0) {
+        routinePart = "";
+        reviewPart = rawRoutine.slice(4);
+      }
+
+      var stateMap = {};
+      routinePart.split(",").forEach(function (chunk) {
+        var trimmed = chunk.trim();
+        var m = trimmed.match(/^(.+?)\s+(O|X|모르겠음)$/);
+        if (m) stateMap[at(m, 1).trim()] = at(m, 2);
+      });
+
+      document.querySelectorAll("#routineToggles .toggle-card").forEach(function (card) {
+        var name = card.getAttribute("data-name");
+        setToggleCardState(card, stateMap[name] || "X");
+      });
+
+      var bodySet = {};
+      String(logItem.body || "").split(",").forEach(function (b) {
+        var t = b.trim();
+        if (t) bodySet[t] = true;
+      });
+      document.querySelectorAll("#bodyChips .chip").forEach(function (c) {
+        c.classList.toggle("active", !!bodySet[c.textContent.trim()]);
+      });
+
+      if (byId("nightReview")) byId("nightReview").value = reviewPart;
+      if (byId("nightEditTime")) byId("nightEditTime").textContent = logItem.time || "";
+      if (byId("nightEditBanner")) byId("nightEditBanner").style.display = "flex";
+      if (byId("btnSaveNight")) byId("btnSaveNight").textContent = "수정 내용 저장";
+      if (byId("nightStatus")) byId("nightStatus").textContent = "";
+
+      switchView("night");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteLog(id, typeLabel) {
+      if (!window.confirm("이 '" + typeLabel + "' 기록을 삭제하시겠습니까?")) return;
+      var logs = loadLogs().filter(function (l) { return l.id !== id; });
+      setStorage(LS_LOGS, JSON.stringify(logs));
+      if (editingNightId === id) resetNightForm();
+      if (editingSnapId === id) resetSnapForm();
+      renderAll();
+      var statusEl = typeLabel === "하루 끝" ? byId("nightStatus") : byId("snapStatus");
+      if (statusEl) statusEl.textContent = typeLabel + " 기록이 삭제되었습니다.";
+    }
+
+    onClick("btnCancelNightEdit", function () {
+      resetNightForm();
+      if (byId("nightStatus")) byId("nightStatus").textContent = "편집이 취소되었습니다.";
+    });
+
+    function loadMemos() {
+      var m = safeParse(getStorage(LS_MEMO), {});
+      if (byId("profMemo")) byId("profMemo").value = m.prof || "";
+      if (byId("sooMemo")) byId("sooMemo").value = m.soo || "";
+    }
+
+    onClick("btnSaveMemos", function () {
+      setStorage(LS_MEMO, JSON.stringify({
+        prof: byId("profMemo") ? byId("profMemo").value : "",
+        soo: byId("sooMemo") ? byId("sooMemo").value : ""
+      }));
+      alert("교수님·수연쌤 메모가 저장되었습니다.");
+    });
+
+    function openSettings() {
+      var cfg = safeParse(getStorage(LS_CFG), {});
+      if (byId("cfgUrl")) byId("cfgUrl").value = cfg.url || "";
+      if (byId("cfgKey")) byId("cfgKey").value = cfg.key || "";
+      if (byId("settingsModal")) byId("settingsModal").classList.add("open");
+    }
+    function closeSettings() {
+      if (byId("settingsModal")) byId("settingsModal").classList.remove("open");
+    }
+    onClick("btnSettings", openSettings);
+    onClick("btnCloseModal", closeSettings);
+    onClick("btnSaveCfg", function () {
+      setStorage(LS_CFG, JSON.stringify({
+        url: byId("cfgUrl") ? byId("cfgUrl").value.trim() : "",
+        key: byId("cfgKey") ? byId("cfgKey").value.trim() : ""
+      }));
+      closeSettings();
+      if (byId("snapStatus")) byId("snapStatus").textContent = "구글 시트 연동 설정이 저장되었습니다.";
+    });
+
+    async function pushToSheet(payload, statusEl, timeStr) {
+      var cfg = safeParse(getStorage(LS_CFG), {});
+      if (cfg.url && cfg.key) {
+        if (statusEl) statusEl.textContent = "구글 시트로 전송 중...";
+        try {
+          payload.key = cfg.key;
+          await fetch(cfg.url, { method: "POST", body: JSON.stringify(payload) });
+          if (statusEl) statusEl.textContent = timeStr + " — 기기 및 구글 시트 저장 완료";
+        } catch (e) {
+          if (statusEl) statusEl.textContent = timeStr + " — 기기 저장 완료 (시트 전송 확인 필요)";
+        }
+      } else {
+        if (statusEl) statusEl.textContent = timeStr + " — 기기 저장 완료 (상단 시트 연동 가능)";
+      }
+    }
+
+    function formatScore(val) { return Number(val) < 0 ? "모르겠음" : String(val); }
+    function getSelectLabel(id) {
+      var el = byId(id);
+      if (!el || el.selectedIndex < 0) return "없음";
+      return el.options.item(el.selectedIndex).textContent.trim();
+    }
+
+    onClick("btnSaveSnap", async function () {
+      var cog = getSelectedChips("cogChips").join(", ");
+      var moodTags = getSelectedChips("moodChips").join(", ");
+      var funcText = selectedFuncLevel === 0 ? "모르겠음" : "(" + selectedFuncLevel + "단계: " + selectedFuncLabel + ")";
+      var anxText = selectedAnxietyLevel < 0 ? "불안: 모르겠음" : "불안 " + selectedAnxietyLevel + "단계(" + selectedAnxietyLabel + ")";
+      var stressText = selectedStressLevel < 0 ? "스트레스: 모르겠음" : "스트레스 " + selectedStressLevel + "단계(" + selectedStressLabel + ")";
+      var fatigueText = selectedFatigueLevel < 0 ? "피로도: 모르겠음" : "피로도 " + selectedFatigueLevel + "단계(" + selectedFatigueLabel + ")";
+      var mood = (moodTags ? moodTags + " · " : "") + funcText + " · " + anxText + " · " + stressText + " · " + fatigueText;
+      var safetyTags = getSelectedChips("safetyChips").join(", ");
+
+      var sf = Number(byId("sFreq") ? byId("sFreq").value : 0);
+      var sr = Number(byId("sRisk") ? byId("sRisk").value : 0);
+      var hf = Number(byId("hFreq") ? byId("hFreq").value : 0);
+      var hr = Number(byId("hRisk") ? byId("hRisk").value : 0);
+      var srLabel = getSelectLabel("sRisk");
+      var hrLabel = getSelectLabel("hRisk");
+      var maxRisk = Math.max(sf, sr, hf, hr, 0);
+      var safety = (safetyTags ? safetyTags + " · " : "") +
+        "자살사고(빈도 " + formatScore(sf) + " / 위험: " + srLabel + "), " +
+        "자해사고(빈도 " + formatScore(hf) + " / 위험: " + hrLabel + ")";
+
+      var napTime = byId("napTime") ? byId("napTime").value : "";
+      var napDurRaw = byId("napDuration") ? byId("napDuration").value.trim() : "";
+      var napDuration = napDurRaw !== "" && !isNaN(Number(napDurRaw)) ? Number(napDurRaw) : null;
+      var napStr = "";
+      if (napTime || napDuration !== null) {
+        var parts = [];
+        if (napTime) parts.push(napTime + " 취침");
+        if (napDuration !== null) parts.push(napDuration + "시간");
+        napStr = "낮잠(" + parts.join(" · ") + ")";
+      }
+
+      var note = byId("snapNote") ? byId("snapNote").value.trim() : "";
+      var profMemo = byId("profMemo") ? byId("profMemo").value.trim() : "";
+      var sooyeonMemo = byId("sooMemo") ? byId("sooMemo").value.trim() : "";
+
+      var logs = loadLogs();
+      if (editingSnapId) {
+        var target = logs.find(function (l) { return l.id === editingSnapId; });
+        if (target) {
+          target.cog = cog;
+          target.mood = mood;
+          target.funcLevel = selectedFuncLevel > 0 ? selectedFuncLevel : null;
+          target.funcLabel = selectedFuncLabel;
+          target.anxietyLevel = selectedAnxietyLevel >= 0 ? selectedAnxietyLevel : null;
+          target.anxietyLabel = selectedAnxietyLabel;
+          target.stressLevel = selectedStressLevel >= 0 ? selectedStressLevel : null;
+          target.stressLabel = selectedStressLabel;
+          target.fatigueLevel = selectedFatigueLevel >= 0 ? selectedFatigueLevel : null;
+          target.fatigueLabel = selectedFatigueLabel;
+          target.body = napStr;
+          target.napTime = napTime;
+          target.napDuration = napDuration;
+          target.safety = safety;
+          target.routine = note ? "메모: " + note : "";
+          target.profMemo = profMemo;
+          target.sooyeonMemo = sooyeonMemo;
+          target.maxRisk = maxRisk;
+          setStorage(LS_LOGS, JSON.stringify(logs));
+          var editedTime = target.time;
+          resetSnapForm();
+          renderAll();
+          if (byId("snapStatus")) byId("snapStatus").textContent = editedTime + " — 하루 중 기록 수정 완료";
+          return;
+        }
+        resetSnapForm();
+      }
+
+      var nowDate = new Date();
+      var nowStr = nowDate.toLocaleString("ko-KR");
+      var item = {
+        id: makeId(), type: "하루 중", ts: nowDate.getTime(), time: nowStr,
+        cog: cog, mood: mood,
+        funcLevel: selectedFuncLevel > 0 ? selectedFuncLevel : null, funcLabel: selectedFuncLabel,
+        anxietyLevel: selectedAnxietyLevel >= 0 ? selectedAnxietyLevel : null, anxietyLabel: selectedAnxietyLabel,
+        stressLevel: selectedStressLevel >= 0 ? selectedStressLevel : null, stressLabel: selectedStressLabel,
+        fatigueLevel: selectedFatigueLevel >= 0 ? selectedFatigueLevel : null, fatigueLabel: selectedFatigueLabel,
+        body: napStr, napTime: napTime, napDuration: napDuration,
+        safety: safety, routine: note ? "메모: " + note : "",
+        profMemo: profMemo, sooyeonMemo: sooyeonMemo, maxRisk: maxRisk
+      };
+
+      logs.unshift(item);
+      setStorage(LS_LOGS, JSON.stringify(logs));
+      renderAll();
+
+      if (byId("napTime")) byId("napTime").value = "";
+      if (byId("napDuration")) byId("napDuration").value = "";
+      document.querySelectorAll("#napDurChips .chip").forEach(function (c) { c.classList.remove("active"); });
+      if (byId("snapNote")) byId("snapNote").value = "";
+
+      await pushToSheet({
+        cognition: "[하루 중] " + (cog || "특이사항 없음"),
+        mood: mood, body: napStr, safety: safety, routine: note,
+        profMemo: profMemo, sooyeonMemo: sooyeonMemo
+      }, byId("snapStatus"), nowStr);
+    });
+
+    onClick("btnSaveNight", async function () {
+      var routineList = Array.from(document.querySelectorAll("#routineToggles .toggle-card")).map(function (c) {
+        return c.getAttribute("data-name") + " " + (c.getAttribute("data-state") || "X");
+      });
+      var routineStr = routineList.join(", ");
+      var bodyStr = getSelectedChips("bodyChips").join(", ");
+      var reviewStr = byId("nightReview") ? byId("nightReview").value.trim() : "";
+      var profMemo = byId("profMemo") ? byId("profMemo").value.trim() : "";
+      var sooyeonMemo = byId("sooMemo") ? byId("sooMemo").value.trim() : "";
+      var combinedRoutine = routineStr + (reviewStr ? " | 회고: " + reviewStr : "");
+
+      var logs = loadLogs();
+      if (editingNightId) {
+        var target = logs.find(function (l) { return l.id === editingNightId; });
+        if (target) {
+          target.body = bodyStr;
+          target.routine = combinedRoutine;
+          target.profMemo = profMemo;
+          target.sooyeonMemo = sooyeonMemo;
+          setStorage(LS_LOGS, JSON.stringify(logs));
+          var editedTime = target.time;
+          resetNightForm();
+          renderAll();
+          if (byId("nightStatus")) byId("nightStatus").textContent = editedTime + " — 하루 끝 기록 수정 완료";
+          return;
+        }
+        resetNightForm();
+      }
+
+      var nowDate = new Date();
+      var nowStr = nowDate.toLocaleString("ko-KR");
+      var item = {
+        id: makeId(), type: "하루 끝", ts: nowDate.getTime(), time: nowStr,
+        cog: "", mood: "", funcLevel: null, funcLabel: "",
+        anxietyLevel: null, anxietyLabel: "", stressLevel: null, stressLabel: "",
+        fatigueLevel: null, fatigueLabel: "", body: bodyStr, napTime: "", napDuration: null,
+        safety: "", routine: combinedRoutine, profMemo: profMemo, sooyeonMemo: sooyeonMemo, maxRisk: 0
+      };
+
+      logs.unshift(item);
+      setStorage(LS_LOGS, JSON.stringify(logs));
+      resetNightForm();
+      renderAll();
+
+      await pushToSheet({
+        cognition: "[하루 끝 회고]", mood: "", body: bodyStr, safety: "",
+        routine: item.routine, profMemo: profMemo, sooyeonMemo: sooyeonMemo
+      }, byId("nightStatus"), nowStr);
+    });
+
+    function parseMaxRiskFromText(safetyStr) {
+      var nums = safetyStr.match(/\d/g) || [];
+      var maxN = nums.length ? Math.max.apply(null, nums.map(Number)) : 0;
+      if (safetyStr.indexOf("매우 높음") !== -1) maxN = Math.max(maxN, 5);
+      else if (safetyStr.indexOf("높음") !== -1) maxN = Math.max(maxN, 4);
+      else if (safetyStr.indexOf("주의") !== -1) maxN = Math.max(maxN, 3);
+      else if (safetyStr.indexOf("경계") !== -1) maxN = Math.max(maxN, 2);
+      else if (safetyStr.indexOf("낮음") !== -1) maxN = Math.max(maxN, 1);
+      return maxN;
+    }
+
+    onClick("btnSync", async function () {
+      var cfg = safeParse(getStorage(LS_CFG), {});
+      var st = byId("snapStatus");
+      if (!cfg.url || !cfg.key) { openSettings(); return; }
+      if (st) st.textContent = "구글 시트에서 불러오는 중...";
+      try {
+        var res = await fetch(cfg.url + "?key=" + encodeURIComponent(cfg.key));
+        var rows = await res.json();
+        var funcRe = /[(\\[](\d)단계:\s*([^)\\]]+)[)\]]/;
+        var parsed = rows.slice(1).reverse().map(function (r) {
+          var colTime = at(r, 0);
+          var colCog = at(r, 1);
+          var colMood = at(r, 2);
+          var colBody = at(r, 3);
+          var colSafety = at(r, 4);
+          var colRoutine = at(r, 5);
+          var colProf = at(r, 6);
+          var colSoo = at(r, 7);
+
+          var dt = new Date(colTime);
+          var cStr = String(colCog || "");
+          var mStr = String(colMood || "");
+          var bStr = String(colBody || "");
+          var safetyStr = String(colSafety || "");
+          var routineStr = String(colRoutine || "");
+          var profStr = String(colProf || "");
+          var sooStr = String(colSoo || "");
+          var isNight = cStr.indexOf("하루 끝") !== -1;
+          var fMatch = mStr.match(funcRe) || mStr.match(/강도\s*(\d)/);
+          var aMatch = mStr.match(/불안\s*(\d)단계\\(([^)]+)\\)/);
+          var sMatch = mStr.match(/스트레스\s*(\d)단계\\(([^)]+)\\)/);
+          var ftMatch = mStr.match(/피로도\s*(\d)단계\\(([^)]+)\\)/);
+          var maxR = parseMaxRiskFromText(safetyStr);
+          var napDurMatch = bStr.match(/낮잠\([^)]*?([\d.]+)\s*시간/);
+
+          return {
+            id: makeId(),
+            type: isNight ? "하루 끝" : "하루 중",
+            ts: isNaN(dt.getTime()) ? Date.now() : dt.getTime(),
+            time: isNaN(dt.getTime()) ? String(colTime || "") : dt.toLocaleString("ko-KR"),
+            cog: cStr.replace("[하루 중] ", "").replace("[하루 끝 회고]", ""),
+            mood: mStr,
+            funcLevel: fMatch ? Number(at(fMatch, 1)) : null,
+            funcLabel: fMatch && at(fMatch, 2) ? at(fMatch, 2) : "",
+            anxietyLevel: aMatch ? Number(at(aMatch, 1)) : null,
+            anxietyLabel: aMatch && at(aMatch, 2) ? at(aMatch, 2) : "",
+            stressLevel: sMatch ? Number(at(sMatch, 1)) : null,
+            stressLabel: sMatch && at(sMatch, 2) ? at(sMatch, 2) : "",
+            fatigueLevel: ftMatch ? Number(at(ftMatch, 1)) : null,
+            fatigueLabel: ftMatch && at(ftMatch, 2) ? at(ftMatch, 2) : "",
+            body: bStr, napTime: "", napDuration: napDurMatch ? Number(at(napDurMatch, 1)) : null,
+            safety: safetyStr, routine: routineStr, profMemo: profStr, sooyeonMemo: sooStr, maxRisk: maxR
+          };
+        });
+        setStorage(LS_LOGS, JSON.stringify(parsed));
+        renderAll();
+        if (st) st.textContent = "구글 시트에서 " + parsed.length + "건 불러오기 완료";
+      } catch (e) {
+        if (st) st.textContent = "불러오기 실패: 배포 URL과 비밀번호를 확인해 주세요.";
+      }
+    });
+
+    function getFilteredLogs() {
+      var logs = loadLogs();
+      var now = new Date();
+      if (currentFilter === "today") {
+        var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        return logs.filter(function (l) { return (l.ts || 0) >= startToday; });
+      }
+      if (currentFilter === "7d") {
+        var sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+        return logs.filter(function (l) { return (l.ts || 0) >= sevenDaysAgo; });
+      }
+      return logs;
+    }
+
+    function renderTrendChart(logs) {
+      var box = byId("trendChartBox");
+      if (!box) return;
+      var snaps = logs.filter(function (l) {
+        return l.type !== "하루 끝" && (l.funcLevel != null || l.anxietyLevel != null || l.stressLevel != null || l.fatigueLevel != null);
+      }).slice(0, 12).reverse();
+      if (snaps.length === 0) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:14px 0;text-align:center;">일상 기능, 불안, 스트레스 또는 피로도 단계가 포함된 하루 중 기록이 쌓이면 추이 그래프가 표시됩니다.</div>';
+        return;
+      }
+
+      var w = 340, h = 130, padL = 42, padR = 14, padY = 16;
+      var plotW = w - padL - padR, plotH = h - padY * 2;
+      var stepX = snaps.length > 1 ? plotW / (snaps.length - 1) : 0;
+
+      function getY(val) {
+        return padY + plotH - ((Math.max(0, Math.min(5, val)) / 5) * plotH);
+      }
+
+      var levels = new Array(5, 4, 3, 2, 1, 0);
+      var grid = "";
+      levels.forEach(function (v) {
+        var gy = getY(v).toFixed(1);
+        grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#e4dcfb" stroke-dasharray="3 3"/>';
+        grid += '<text x="12" y="' + (Number(gy) + 3) + '" font-size="8.5" font-weight="700" fill="#645c84">' + v + '단계</text>';
+      });
+
+      var funcPts = [], anxPts = [], stressPts = [], fatPts = [], safetyPts = [];
+      var circles = "", xLabels = "";
+
+      snaps.forEach(function (s, i) {
+        var x = snaps.length > 1 ? (padL + i * stepX) : (padL + plotW / 2);
+        var yf = getY(s.funcLevel != null ? s.funcLevel : 1);
+        var ya = getY(s.anxietyLevel != null ? s.anxietyLevel : 0);
+        var yst = getY(s.stressLevel != null ? s.stressLevel : 0);
+        var yft = getY(s.fatigueLevel != null ? s.fatigueLevel : 0);
+        var ys = getY(s.maxRisk || 0);
+        funcPts.push(x.toFixed(1) + "," + yf.toFixed(1));
+        anxPts.push(x.toFixed(1) + "," + ya.toFixed(1));
+        stressPts.push(x.toFixed(1) + "," + yst.toFixed(1));
+        fatPts.push(x.toFixed(1) + "," + yft.toFixed(1));
+        safetyPts.push(x.toFixed(1) + "," + ys.toFixed(1));
+        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yf.toFixed(1) + '" r="3.4" fill="#7c3aed" stroke="#fff" stroke-width="1.1"/>';
+        if (s.anxietyLevel != null) circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ya.toFixed(1) + '" r="3.1" fill="#d97706" stroke="#fff" stroke-width="1"/>';
+        if (s.stressLevel != null) circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yst.toFixed(1) + '" r="3.1" fill="#0d9488" stroke="#fff" stroke-width="1"/>';
+        if (s.fatigueLevel != null) circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yft.toFixed(1) + '" r="3.1" fill="#2563eb" stroke="#fff" stroke-width="1"/>';
+        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="2.7" fill="#dc2626" stroke="#fff" stroke-width="1"/>';
+        if (i === 0 || i === snaps.length - 1 || i === Math.floor(snaps.length / 2)) {
+          var d = new Date(s.ts || Date.now());
+          var lbl = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + "시";
+          xLabels += '<text x="' + x.toFixed(1) + '" y="' + (h - 2) + '" font-size="8.5" fill="#645c84" text-anchor="middle">' + lbl + '</text>';
+        }
+      });
+
+      box.innerHTML =
+        '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' +
+          grid +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#7c3aed" stroke-width="2.1" points="' + funcPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#d97706" stroke-width="1.9" points="' + anxPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#0d9488" stroke-width="1.9" points="' + stressPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#2563eb" stroke-width="1.9" points="' + fatPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3" points="' + safetyPts.join(" ") + '"/>' : '') +
+          circles + xLabels +
+        '</svg>';
+    }
+
+    function renderCogBars(logs) {
+      var box = byId("cogBarBox");
+      if (!box) return;
+      var items = ["멍함", "집중력 저하", "과사고", "반추", "현실감 저하", "피주시감·존재감"];
+      var counts = {};
+      items.forEach(function (k) { counts[k] = 0; });
+      logs.forEach(function (l) {
+        String(l.cog || "").split(",").map(function (s) { return s.trim(); }).forEach(function (t) {
+          if (Object.prototype.hasOwnProperty.call(counts, t)) counts[t] += 1;
+        });
+      });
+      var maxVal = Math.max.apply(null, new Array(1).concat(Object.values(counts)));
+      box.innerHTML = items.map(function (name) {
+        var c = counts[name];
+        var pct = Math.round((c / maxVal) * 100);
+        return '<div class="bar-row"><span class="bar-name">' + name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div><span class="bar-cnt">' + c + '회</span></div>';
+      }).join("");
+    }
+
+    function renderTimeOfDay(logs) {
+      var box = byId("todBox");
+      if (!box) return;
+      var buckets = {
+        dawn: { label: "새벽(00-06)", count: 0 },
+        morning: { label: "오전(06-12)", count: 0 },
+        afternoon: { label: "오후(12-18)", count: 0 },
+        night: { label: "밤(18-24)", count: 0 }
+      };
+      logs.forEach(function (l) {
+        if (l.type === "하루 끝") return;
+        var h = new Date(l.ts || Date.now()).getHours();
+        if (h < 6) buckets.dawn.count += 1;
+        else if (h < 12) buckets.morning.count += 1;
+        else if (h < 18) buckets.afternoon.count += 1;
+        else buckets.night.count += 1;
+      });
+      var list = Object.values(buckets);
+      var maxC = Math.max.apply(null, new Array(1).concat(list.map(function (b) { return b.count; })));
+      box.innerHTML = list.map(function (b) {
+        var barH = Math.max(4, Math.round((b.count / maxC) * 44));
+        return '<div class="tod-col"><div class="tod-bar-wrap"><div class="tod-bar" style="height:' + barH + 'px;"></div></div><div class="tod-val">' + b.count + '건</div><div class="tod-lbl">' + b.label + '</div></div>';
+      }).join("");
+    }
+
+    function renderAll() {
+      var logs = getFilteredLogs();
+      if (byId("kpiTotal")) byId("kpiTotal").textContent = logs.length;
+      if (byId("kpiSafety")) byId("kpiSafety").textContent = logs.filter(function (l) { return l.maxRisk >= 3; }).length;
+
+      var funcLogs = logs.filter(function (l) { return l.funcLevel != null && l.funcLevel > 0; });
+      var avgFunc = funcLogs.length ? (funcLogs.reduce(function (acc, l) { return acc + l.funcLevel; }, 0) / funcLogs.length).toFixed(1) : "-";
+      if (byId("kpiFuncAvg")) byId("kpiFuncAvg").textContent = avgFunc === "-" ? "-" : (avgFunc + "단계");
+
+      var anxLogs = logs.filter(function (l) { return l.anxietyLevel != null && l.anxietyLevel >= 0; });
+      var avgAnx = anxLogs.length ? (anxLogs.reduce(function (acc, l) { return acc + l.anxietyLevel; }, 0) / anxLogs.length).toFixed(1) : "-";
+      if (byId("kpiAnxAvg")) byId("kpiAnxAvg").textContent = avgAnx === "-" ? "-" : (avgAnx + "단계");
+
+      var stressLogs = logs.filter(function (l) { return l.stressLevel != null && l.stressLevel >= 0; });
+      var avgStress = stressLogs.length ? (stressLogs.reduce(function (acc, l) { return acc + l.stressLevel; }, 0) / stressLogs.length).toFixed(1) : "-";
+      if (byId("kpiStressAvg")) byId("kpiStressAvg").textContent = avgStress === "-" ? "-" : (avgStress + "단계");
+
+      var fatigueLogs = logs.filter(function (l) { return l.fatigueLevel != null && l.fatigueLevel >= 0; });
+      var avgFatigue = fatigueLogs.length ? (fatigueLogs.reduce(function (acc, l) { return acc + l.fatigueLevel; }, 0) / fatigueLogs.length).toFixed(1) : "-";
+      if (byId("kpiFatigueAvg")) byId("kpiFatigueAvg").textContent = avgFatigue === "-" ? "-" : (avgFatigue + "단계");
+
+      var nightLogs = logs.filter(function (l) { return l.type === "하루 끝"; });
+      var medDone = nightLogs.filter(function (l) { return String(l.routine).indexOf("취침약 O") !== -1; }).length;
+      if (byId("kpiMed")) byId("kpiMed").textContent = nightLogs.length ? (medDone + "/" + nightLogs.length) : "-";
+
+      var napLogs = logs.filter(function (l) {
+        return l.type !== "하루 끝" && (l.napDuration != null || (l.body && l.body.indexOf("낮잠(") !== -1));
+      });
+      var napDurations = napLogs.map(function (l) {
+        if (l.napDuration != null && !isNaN(l.napDuration)) return Number(l.napDuration);
+        var m = String(l.body || "").match(/([\d.]+)\s*시간/);
+        return m ? Number(at(m, 1)) : null;
+      }).filter(function (v) { return v !== null && v > 0; });
+
+      var kpiNapEl = byId("kpiNap");
+      if (kpiNapEl) {
+        if (napLogs.length === 0) kpiNapEl.textContent = "0회";
+        else if (napDurations.length > 0) {
+          var avgNap = (napDurations.reduce(function (a, b) { return a + b; }, 0) / napDurations.length).toFixed(1);
+          kpiNapEl.textContent = napLogs.length + "회 · " + avgNap + "h";
+        } else kpiNapEl.textContent = napLogs.length + "회";
+      }
+
+      renderTrendChart(logs);
+      renderCogBars(logs);
+      renderTimeOfDay(logs);
+
+      var html = logs.map(function (l) {
+        var isNight = l.type === "하루 끝";
+        var memos = [];
+        if (l.profMemo) memos.push("교수님: " + escapeHtml(l.profMemo));
+        if (l.sooyeonMemo) memos.push("수연쌤: " + escapeHtml(l.sooyeonMemo));
+        var rowActions =
+          '<button type="button" class="tl-act-btn" data-action="edit" data-id="' + escapeHtml(l.id) + '">편집</button>' +
+          '<button type="button" class="tl-act-btn del" data-action="delete" data-id="' + escapeHtml(l.id) + '">삭제</button>';
+        return '<div class="tl-item ' + (isNight ? 'is-night' : '') + '">' +
+          '<div class="tl-head"><span class="tl-time">' + escapeHtml(l.time) + '</span><div class="tl-actions">' + rowActions + '<span class="tl-type ' + (isNight ? 'night' : '') + '">' + escapeHtml(l.type || "하루 중") + '</span></div></div>' +
+          '<div>' +
+            (l.cog && l.cog !== "특이사항 없음" ? '<span class="badge">인지·각성: ' + escapeHtml(l.cog) + '</span>' : '') +
+            (l.mood ? '<span class="badge">상태: ' + escapeHtml(l.mood) + '</span>' : '') +
+            (l.body ? '<span class="badge">' + (isNight ? '신체·수면: ' : '💤 ') + escapeHtml(l.body) + '</span>' : '') +
+            (l.safety ? '<span class="badge ' + (l.maxRisk >= 3 ? 'warn' : '') + '">' + escapeHtml(l.safety) + '</span>' : '') +
+            (l.routine ? '<span class="badge">' + escapeHtml(l.routine) + '</span>' : '') +
+          '</div>' +
+          (memos.length ? '<div class="tl-memo">' + memos.join("<br>") + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      if (byId("logList")) {
+        byId("logList").innerHTML = html || '<div style="color:var(--text-sub);font-size:13px;">선택한 기간에 기록이 없습니다.</div>';
+      }
+    }
+
+    var logListEl = byId("logList");
+    if (logListEl) {
+      logListEl.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".tl-act-btn") : null;
+        if (!btn) return;
+        var action = btn.getAttribute("data-action");
+        var id = btn.getAttribute("data-id");
+        if (!id) return;
+        var target = loadLogs().find(function (l) { return l.id === id; });
+        if (!target) return;
+        var isNight = target.type === "하루 끝";
+        if (action === "delete") deleteLog(id, isNight ? "하루 끝" : "하루 중");
+        else if (action === "edit") {
+          if (isNight) startEditNight(target);
+          else startEditSnap(target);
+        }
+      });
+    }
+
+    loadMemos();
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+})();
+</script> 
+
 </body>
 </html>
