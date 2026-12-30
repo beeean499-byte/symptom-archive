@@ -593,7 +593,7 @@
   <div class="modal-box">
     <h2 class="card-title" style="margin-bottom:12px;">구글 시트 연동 설정</h2>
     <label class="field-label" style="color:var(--text);" for="cfgUrl">Apps Script 배포 URL</label>
-    <input type="text" id="cfgUrl" placeholder="[suspicious link removed]..." style="margin-bottom:12px;" />
+    <input type="text" id="cfgUrl" placeholder="Apps Script 웹 앱 URL 입력" style="margin-bottom:12px;" />
     <label class="field-label" style="color:var(--text);" for="cfgKey">비밀번호 (SECRET_KEY)</label>
     <input type="password" id="cfgKey" placeholder="Apps Script에 설정한 비밀번호" style="margin-bottom:16px;" />
     <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -970,7 +970,7 @@
         if (Object.prototype.hasOwnProperty.call(counts, t)) counts[t] += 1;
       });
     });
-    const maxVal = Math.max.apply(null, Object.values(counts).concat([1]));
+    const maxVal = Math.max(1, ...Object.values(counts));
     document.getElementById("cogBarBox").innerHTML = items.map(function(name) {
       const c = counts[name];
       const pct = Math.round((c / maxVal) * 100);
@@ -997,7 +997,7 @@
       else if (h < 18) buckets[2].count++;
       else buckets[3].count++;
     });
-    const maxC = Math.max.apply(null, buckets.map(function(b) { return b.count; }).concat([1]));
+    const maxC = Math.max(1, ...buckets.map(function(b) { return b.count; }));
     document.getElementById("todBox").innerHTML = buckets.map(function(b) {
       const barH = Math.max(4, Math.round((b.count / maxC) * 44));
       return '<div class="tod-col">' +
