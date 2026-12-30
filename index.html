@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -13,15 +14,12 @@
       --soft-strong: #ddd6fe;
       --border: #e4dcfb;
       --primary: #7c3aed;
-      --primary-hover: #6d28d9;
       --primary-dark: #4c1d95;
       --text: #1e1b4b;
       --text-sub: #645c84;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
       --danger-border: #fecaca;
-      --ok: #059669;
-      --ok-soft: #ecfdf5;
       --shadow: 0 4px 20px rgba(109, 40, 217, 0.06);
       --radius: 18px;
     }
@@ -38,22 +36,14 @@
 
     /* 상단 앱 바 */
     .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
     .header-inner {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      max-width: 1160px; margin: 0 auto; padding: 12px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
@@ -67,58 +57,42 @@
 
     .header-actions { display: flex; gap: 6px; }
     .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--primary-dark);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--primary-dark);
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .icon-btn:active { background: var(--soft); }
 
-    /* 메인 레이아웃 */
-    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    /* 레이아웃 */
+    .container { max-width: 1160px; margin: 0 auto; padding: 16px; }
     .desktop-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
-
-    @media (min-width: 900px) {
+    @media (min-width: 920px) {
       body { padding-bottom: 32px; }
-      .desktop-grid { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+      .desktop-grid { grid-template-columns: 0.98fr 1.02fr; align-items: start; }
       .mobile-bottom-nav { display: none !important; }
     }
 
-    /* 데스크탑 좌측 모드 전환 세그먼트 */
+    /* 데스크탑 모드 전환 */
     .mode-switch {
-      display: none;
-      background: var(--soft);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
+      display: none; background: var(--soft); padding: 4px;
+      border-radius: 14px; margin-bottom: 14px; border: 1px solid var(--border);
     }
-    @media (min-width: 900px) { .mode-switch { display: flex; gap: 4px; } }
+    @media (min-width: 920px) { .mode-switch { display: flex; gap: 4px; } }
     .seg-btn {
       flex: 1; border: none; background: transparent; color: var(--text-sub);
       padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
-      transition: all 0.15s ease;
     }
     .seg-btn.active {
       background: var(--surface); color: var(--primary-dark);
       box-shadow: 0 2px 8px rgba(109, 40, 217, 0.1);
     }
 
-    /* 카드 공통 */
+    /* 카드 */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
     }
     .card-head {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
     }
     .card-title { margin: 0; font-size: 16px; font-weight: 800; color: var(--primary-dark); }
@@ -131,95 +105,121 @@
     .sec { margin-bottom: 18px; }
     .sec-label {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; font-weight: 800; color: var(--text-sub);
-      margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.2px;
+      font-size: 12px; font-weight: 800; color: var(--text-sub); margin-bottom: 8px;
     }
     .chips { display: flex; flex-wrap: wrap; gap: 7px; }
     .chip {
-      padding: 8px 13px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-alt);
-      color: var(--text); font-size: 13px; font-weight: 600;
+      padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-size: 13px; font-weight: 600;
       cursor: pointer; transition: all 0.12s ease;
     }
     .chip.active {
       background: var(--primary); color: #fff; border-color: var(--primary);
       box-shadow: 0 3px 10px rgba(124, 58, 237, 0.22);
     }
+    .chip.danger-chip { border-color: var(--danger-border); background: #fff; color: #991b1b; }
+    .chip.danger-chip.active {
+      background: var(--danger); color: #fff; border-color: var(--danger);
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22);
+    }
 
-    /* 기분 슬라이더 */
     .slider-box {
       background: var(--surface-alt); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 14px; margin-top: 10px;
     }
     .slider-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     .slider-val { color: var(--primary); font-size: 14px; font-weight: 800; }
-    input[type="range"] {
-      width: 100%; accent-color: var(--primary); cursor: pointer;
-    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
 
     /* 안전 관련 박스 */
     .safety-card {
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 18px;
+      background: var(--danger-soft); border: 1px solid var(--danger-border);
+      border-radius: 14px; padding: 14px; margin-bottom: 18px;
     }
     .safety-title { font-size: 13px; font-weight: 800; color: var(--danger); margin-bottom: 10px; }
-    .safety-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .safety-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .field-label { display: block; font-size: 11px; font-weight: 700; color: #7f1d1d; margin-bottom: 4px; }
 
     select, textarea, input[type="text"], input[type="password"] {
-      width: 100%; padding: 10px 12px;
-      border: 1px solid var(--border); border-radius: 11px;
-      font-size: 13px; font-family: inherit;
-      background: var(--surface); color: var(--text);
-      outline: none;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 11px;
+      font-size: 13px; font-family: inherit; background: var(--surface); color: var(--text); outline: none;
     }
     select:focus, textarea:focus, input:focus { border-color: var(--primary); }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 88px; resize: vertical; }
 
-    /* 하루 끝 회고 토글 카드 */
+    /* 하루 끝 토글 카드 */
     .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .toggle-card {
       border: 1px solid var(--border); background: var(--surface-alt);
       border-radius: 14px; padding: 12px; cursor: pointer;
       display: flex; flex-direction: column; gap: 4px; text-align: left;
-      transition: all 0.15s ease;
     }
     .toggle-card .t-name { font-size: 13px; font-weight: 800; color: var(--text); }
     .toggle-card .t-state { font-size: 11px; font-weight: 700; color: var(--text-sub); }
-    .toggle-card.done {
-      background: var(--soft); border-color: var(--primary);
-    }
+    .toggle-card.done { background: var(--soft); border-color: var(--primary); }
     .toggle-card.done .t-state { color: var(--primary); }
 
-    /* 메인 액션 버튼 */
     .primary-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #7c3aed, #6d28d9);
       color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
       box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
     }
-    .primary-btn:active { transform: scale(0.99); }
     .primary-btn.night {
       background: linear-gradient(135deg, #4c1d95, #312e81);
       box-shadow: 0 6px 16px rgba(49, 46, 129, 0.25);
     }
-
     .status-toast {
       margin-top: 10px; font-size: 12px; font-weight: 700;
       color: var(--primary-dark); text-align: center; min-height: 18px;
     }
 
-    /* 외래용 요약 (우측) */
-    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    /* 외래 요약: 주간 필터 & KPI & 그래프 */
+    .filter-bar {
+      display: flex; gap: 6px; background: var(--soft); padding: 4px;
+      border-radius: 11px; margin-bottom: 14px;
+    }
+    .f-btn {
+      flex: 1; border: none; background: transparent; color: var(--text-sub);
+      padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .f-btn.active { background: var(--surface); color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 500px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
     .kpi-box {
       background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 8px; text-align: center;
+      border-radius: 14px; padding: 10px 8px; text-align: center;
     }
-    .kpi-num { font-size: 17px; font-weight: 800; color: var(--primary-dark); display: block; }
+    .kpi-num { font-size: 16px; font-weight: 800; color: var(--primary-dark); display: block; }
     .kpi-lbl { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+
+    /* 그래프 박스 */
+    .chart-card {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 14px;
+    }
+    .chart-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 12px; font-weight: 800; color: var(--primary-dark);
+    }
+    .legend { display: flex; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-sub); }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    /* 가로 막대 그래프 */
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+    .bar-name { width: 108px; flex-shrink: 0; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #6d28d9); border-radius: 999px; transition: width 0.3s ease; }
+    .bar-cnt { width: 32px; text-align: right; font-weight: 800; color: var(--primary-dark); font-size: 11px; }
+
+    /* 시간대 분포 4칸 */
+    .tod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+    .tod-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; }
+    .tod-bar-wrap { height: 48px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px; }
+    .tod-bar { width: 22px; background: var(--primary); border-radius: 6px 6px 2px 2px; min-height: 4px; transition: height 0.3s ease; }
+    .tod-lbl { font-size: 10px; font-weight: 700; color: var(--text-sub); }
+    .tod-val { font-size: 12px; font-weight: 800; color: var(--primary-dark); }
 
     /* 교수님 / 수연쌤 탭 */
     .clinician-tabs {
@@ -239,31 +239,22 @@
       padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    /* 타임라인 레일 */
-    .timeline {
-      position: relative; padding-left: 16px; margin-top: 10px;
-      max-height: 460px; overflow-y: auto;
-    }
+    /* 타임라인 */
+    .timeline { position: relative; padding-left: 16px; margin-top: 10px; max-height: 400px; overflow-y: auto; }
     .timeline::before {
-      content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px;
-      width: 2px; background: var(--border);
+      content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 2px; background: var(--border);
     }
     .tl-item {
-      position: relative; margin-bottom: 12px;
-      background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 13px;
+      position: relative; margin-bottom: 11px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
     }
     .tl-item::before {
       content: ""; position: absolute; left: -15px; top: 15px;
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--primary); border: 2px solid #fff;
-      box-shadow: 0 0 0 2px var(--soft-strong);
+      width: 10px; height: 10px; border-radius: 50%; background: var(--primary);
+      border: 2px solid #fff; box-shadow: 0 0 0 2px var(--soft-strong);
     }
     .tl-item.is-night::before { background: #312e81; }
-    .tl-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 6px; gap: 6px;
-    }
+    .tl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
     .tl-time { font-size: 12px; font-weight: 800; color: var(--primary-dark); }
     .tl-type {
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
@@ -276,19 +267,14 @@
       font-size: 11px; font-weight: 600; margin: 2px 4px 2px 0;
     }
     .badge.warn { background: #fee2e2; border-color: #fca5a5; color: var(--danger); font-weight: 800; }
-    .tl-memo {
-      margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border);
-      font-size: 12px; color: var(--text-sub);
-    }
+    .tl-memo { margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--border); font-size: 12px; color: var(--text-sub); }
 
-    /* 모바일 하단 내비게이션 */
+    /* 모바일 하단 내비 */
     .mobile-bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: flex; padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
-      gap: 6px;
+      display: flex; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
     }
     .nav-item {
       flex: 1; border: none; background: transparent; color: var(--text-sub);
@@ -298,23 +284,17 @@
     .nav-item span.ico { font-size: 16px; }
     .nav-item.active { background: var(--soft); color: var(--primary-dark); }
 
-    /* 모바일/데스크탑 가시성 제어 */
     .view-hidden { display: none; }
-    @media (min-width: 900px) {
-      .clinic-panel { display: block !important; }
-    }
+    @media (min-width: 920px) { .clinic-panel { display: block !important; } }
 
-    /* 모달 */
     .modal {
       display: none; position: fixed; inset: 0; z-index: 60;
-      background: rgba(30, 27, 75, 0.45);
-      align-items: center; justify-content: center; padding: 16px;
+      background: rgba(30, 27, 75, 0.45); align-items: center; justify-content: center; padding: 16px;
     }
     .modal.open { display: flex; }
     .modal-box {
       width: 100%; max-width: 420px; background: var(--surface);
       border-radius: 20px; padding: 20px; border: 1px solid var(--border);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
     }
   </style>
 </head>
@@ -339,18 +319,18 @@
 <main class="container">
   <div class="desktop-grid">
 
-    <!-- 좌측 영역: 하루 중 vs 하루 끝 -->
+    <!-- 좌측: 상태 기록 (하루 중 vs 하루 끝) -->
     <div>
       <div class="mode-switch">
-        <button type="button" class="seg-btn active" id="dSegSnapshot">⚡ 하루 중 (타임스탬프)</button>
+        <button type="button" class="seg-btn active" id="dSegSnapshot">⚡ 하루 중 (상태 기록)</button>
         <button type="button" class="seg-btn" id="dSegNight">🌙 하루 끝 (마감 회고)</button>
       </div>
 
-      <!-- 1) 하루 중: 실시간 타임스탬프 스냅샷 -->
+      <!-- 1) 하루 중 타임스탬프 -->
       <section class="card" id="viewSnapshot">
         <div class="card-head">
-          <h2 class="card-title">⚡ 하루 중 상태 기록</h2>
-          <span class="card-badge">실시간 타임스탬프</span>
+          <h2 class="card-title">⚡ 상태 기록 (타임스탬프)</h2>
+          <span class="card-badge">사빈 기록탭</span>
         </div>
 
         <div class="sec">
@@ -372,12 +352,13 @@
             <button type="button" class="chip">우울·무기력</button>
             <button type="button" class="chip">불안·초조</button>
             <button type="button" class="chip">짜증·분노</button>
-            <button type="button" class="chip">고조·충동</button>
-            <button type="button" class="chip">혼재·불안정</button>
+            <button type="button" class="chip">고조·들뜸</button>
+            <button type="button" class="chip">혼재·급변</button>
+            <button type="button" class="chip">무감각·공허</button>
           </div>
           <div class="slider-box">
             <div class="slider-top">
-              <span>현재 정서 변동 강도</span>
+              <span>현재 기분·정서 강도</span>
               <span class="slider-val"><span id="moodVal">3</span> / 5</span>
             </div>
             <input type="range" id="moodScore" min="1" max="5" value="3" />
@@ -385,7 +366,11 @@
         </div>
 
         <div class="safety-card">
-          <div class="safety-title">안전 관련 (자살사고 · 자해사고)</div>
+          <div class="safety-title">안전 관련 (자살·자해사고 및 충동)</div>
+          <div class="chips" id="safetyChips">
+            <button type="button" class="chip danger-chip">액팅아웃 충동/행동</button>
+            <button type="button" class="chip danger-chip">자기파괴적 방관</button>
+          </div>
           <div class="safety-grid">
             <div>
               <label class="field-label" for="sFreq">자살사고 빈도 (0~5)</label>
@@ -407,19 +392,19 @@
         </div>
 
         <div class="sec">
-          <div class="sec-label"><span>순간 상황 메모 (선택)</span></div>
-          <input type="text" id="snapNote" placeholder="촉발 요인, 액팅아웃 여부 등 한 줄 메모..." />
+          <div class="sec-label"><span>순간 메모 (선택)</span></div>
+          <input type="text" id="snapNote" placeholder="촉발 상황, 멍함 직후 행동 등 한 줄 메모..." />
         </div>
 
         <button type="button" class="primary-btn" id="btnSaveSnap">지금 시각으로 타임스탬프 저장</button>
         <div class="status-toast" id="snapStatus"></div>
       </section>
 
-      <!-- 2) 하루 끝: 취침약 + 씻기/외출/수면 회고 -->
+      <!-- 2) 하루 끝 회고 -->
       <section class="card view-hidden" id="viewNight">
         <div class="card-head">
           <h2 class="card-title">🌙 하루 끝 회고</h2>
-          <span class="card-badge" style="background:#e0e7ff;color:#312e81;">일일 마감 체크</span>
+          <span class="card-badge" style="background:#e0e7ff;color:#312e81;">일상관리 · 신체·수면</span>
         </div>
 
         <div class="sec">
@@ -445,7 +430,7 @@
         </div>
 
         <div class="sec">
-          <div class="sec-label"><span>신체·수면 상태</span></div>
+          <div class="sec-label"><span>신체·수면</span></div>
           <div class="chips" id="bodyChips">
             <button type="button" class="chip">수면 부족</button>
             <button type="button" class="chip">과다 수면</button>
@@ -456,8 +441,8 @@
         </div>
 
         <div class="sec">
-          <div class="sec-label"><span>오늘 하루 회고 (서술형)</span></div>
-          <textarea id="nightReview" placeholder="오늘 하루 전체적인 흐름, 멍함이나 액팅아웃이 잦았던 시간대, 스스로에게 남길 회고..."></textarea>
+          <div class="sec-label"><span>하루 마무리 서술형 회고</span></div>
+          <textarea id="nightReview" placeholder="오늘 하루 기분 변동이 컸던 구간, 수면·생활관리 회고..."></textarea>
         </div>
 
         <button type="button" class="primary-btn night" id="btnSaveNight">오늘 하루 끝 회고 저장</button>
@@ -465,25 +450,62 @@
       </section>
     </div>
 
-    <!-- 우측 영역: 외래용 요약 (교수님 / 수연쌤 탭) + 타임라인 -->
+    <!-- 우측: 외래용 요약 (주간 필터 + 그래프 + 교수님/수연쌤 탭 + 타임라인) -->
     <section class="card clinic-panel view-hidden" id="viewClinic">
       <div class="card-head">
-        <h2 class="card-title">🩺 외래용 요약 · 아카이브</h2>
+        <h2 class="card-title">🩺 외래용 요약 · 추이 지표</h2>
         <span class="card-badge">진료/상담 공유용</span>
       </div>
 
-      <div class="kpi-row">
-        <div class="kpi-box"><span class="kpi-num" id="kpiTotal">0</span><span class="kpi-lbl">누적 타임스탬프</span></div>
-        <div class="kpi-box"><span class="kpi-num" id="kpiCog">-</span><span class="kpi-lbl">최다 인지·각성</span></div>
-        <div class="kpi-box"><span class="kpi-num" id="kpiSafety">0</span><span class="kpi-lbl">안전 신호(≥3)</span></div>
+      <!-- 노션 주간 필터 -->
+      <div class="filter-bar">
+        <button type="button" class="f-btn active" data-range="7d">주간 필터 (최근 7일)</button>
+        <button type="button" class="f-btn" data-range="today">오늘만</button>
+        <button type="button" class="f-btn" data-range="all">전체 보관</button>
       </div>
 
+      <div class="kpi-row">
+        <div class="kpi-box"><span class="kpi-num" id="kpiTotal">0</span><span class="kpi-lbl">기간 내 기록</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiMoodAvg">-</span><span class="kpi-lbl">평균 기분강도</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiSafety" style="color:var(--danger);">0</span><span class="kpi-lbl">안전 신호(≥3)</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiMed">-</span><span class="kpi-lbl">취침약 복용</span></div>
+      </div>
+
+      <!-- 그래프 1: 기분 강도 & 안전 위험도 추이 (SVG) -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <span>📈 기분 강도 &amp; 안전 위험도 추이 (최근 12건)</span>
+          <div class="legend">
+            <span><i class="dot" style="background:#7c3aed;"></i>기분</span>
+            <span><i class="dot" style="background:#dc2626;"></i>안전</span>
+          </div>
+        </div>
+        <div id="trendChartBox"></div>
+      </div>
+
+      <!-- 그래프 2: 인지·각성 발생 빈도 -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <span>🧠 인지·각성 하루/기간 발생 빈도</span>
+        </div>
+        <div id="cogBarBox"></div>
+      </div>
+
+      <!-- 그래프 3: 시간대별 기록 분포 -->
+      <div class="chart-card">
+        <div class="chart-head">
+          <span>🕒 시간대별 증상 집중 분포</span>
+        </div>
+        <div class="tod-grid" id="todBox"></div>
+      </div>
+
+      <!-- 교수님 / 수연쌤 탭 -->
       <div class="clinician-tabs">
-        <button type="button" class="c-tab active" id="tabProf">교수님</button>
-        <button type="button" class="c-tab" id="tabSoo">수연쌤</button>
+        <button type="button" class="c-tab active" id="tabProf">교수님 주간 메모</button>
+        <button type="button" class="c-tab" id="tabSoo">수연쌤 메모</button>
       </div>
       <div id="paneProf">
-        <textarea id="profMemo" placeholder="교수님 외래 진료 시 보여드릴 핵심 변화, 취침약 반응, 안전 관련 메모..."></textarea>
+        <textarea id="profMemo" placeholder="교수님 외래 시 보여드릴 핵심 변화, 취침약 반응, 안전 관련 메모..."></textarea>
       </div>
       <div id="paneSoo" style="display:none;">
         <textarea id="sooMemo" placeholder="수연쌤 상담 시 나눌 인지·각성(멍함, 현실감 저하, 피주시감·존재감) 및 일상관리 메모..."></textarea>
@@ -492,7 +514,7 @@
         <button type="button" class="sub-btn" id="btnSaveMemos">교수님·수연쌤 메모 저장</button>
       </div>
 
-      <div class="sec-label"><span>시간대별 타임라인 (최신순)</span></div>
+      <div class="sec-label"><span>🗄 원본 데이터 타임라인 (최신순)</span></div>
       <div class="timeline" id="logList"></div>
     </section>
 
@@ -528,34 +550,30 @@
 </div>
 
 <script>
-  const LS_LOGS = "symptom_logs_v3";
-  const LS_CFG = "symptom_sheet_cfg_v3";
-  const LS_MEMO = "symptom_memos_v3";
+  const LS_LOGS = "symptom_logs_v4";
+  const LS_CFG = "symptom_sheet_cfg_v4";
+  const LS_MEMO = "symptom_memos_v4";
+  let currentFilter = "7d";
 
   function safeParse(str, fallback) {
     try { return str ? JSON.parse(str) : fallback; } catch (e) { return fallback; }
   }
   function escapeHtml(text) {
     return String(text || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  // 시계 업데이트
   function updateClock() {
     document.getElementById("nowClock").textContent = new Date().toLocaleString("ko-KR");
   }
   setInterval(updateClock, 1000);
   updateClock();
 
-  // 칩 토글
+  // 칩 & 토글
   document.querySelectorAll(".chip").forEach(function(el) {
     el.addEventListener("click", function() { el.classList.toggle("active"); });
   });
-
-  // 하루 끝 O/X 토글 카드
   document.querySelectorAll(".toggle-card").forEach(function(card) {
     card.addEventListener("click", function() {
       card.classList.toggle("done");
@@ -563,30 +581,22 @@
       card.querySelector(".t-state").textContent = isDone ? "완료 (O)" : "미완료 (X)";
     });
   });
-
-  // 기분 강도 슬라이더
   document.getElementById("moodScore").addEventListener("input", function() {
     document.getElementById("moodVal").textContent = this.value;
   });
 
-  // 화면 전환 (모바일 하단 탭 & 데스크탑 세그먼트 연동)
+  // 화면 전환
   function switchView(target) {
-    const vSnap = document.getElementById("viewSnapshot");
-    const vNight = document.getElementById("viewNight");
-    const vClinic = document.getElementById("viewClinic");
-
-    vSnap.classList.toggle("view-hidden", target !== "snap");
-    vNight.classList.toggle("view-hidden", target !== "night");
-    vClinic.classList.toggle("view-hidden", target !== "clinic");
+    document.getElementById("viewSnapshot").classList.toggle("view-hidden", target !== "snap");
+    document.getElementById("viewNight").classList.toggle("view-hidden", target !== "night");
+    document.getElementById("viewClinic").classList.toggle("view-hidden", target !== "clinic");
 
     document.getElementById("dSegSnapshot").classList.toggle("active", target === "snap");
     document.getElementById("dSegNight").classList.toggle("active", target === "night");
-
     document.getElementById("mNavSnap").classList.toggle("active", target === "snap");
     document.getElementById("mNavNight").classList.toggle("active", target === "night");
     document.getElementById("mNavClinic").classList.toggle("active", target === "clinic");
   }
-
   document.getElementById("dSegSnapshot").addEventListener("click", function() { switchView("snap"); });
   document.getElementById("dSegNight").addEventListener("click", function() { switchView("night"); });
   document.getElementById("mNavSnap").addEventListener("click", function() { switchView("snap"); });
@@ -603,13 +613,23 @@
   document.getElementById("tabProf").addEventListener("click", function() { switchClinician("prof"); });
   document.getElementById("tabSoo").addEventListener("click", function() { switchClinician("soo"); });
 
+  // 주간 필터 버튼
+  document.querySelectorAll(".f-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll(".f-btn").forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currentFilter = btn.getAttribute("data-range");
+      renderAll();
+    });
+  });
+
   function getSelectedChips(containerId) {
     return Array.from(document.querySelectorAll("#" + containerId + " .chip.active")).map(function(c) {
       return c.textContent;
     });
   }
 
-  // 교수님·수연쌤 메모 저장/로드
+  // 메모 저장
   function loadMemos() {
     const m = safeParse(localStorage.getItem(LS_MEMO), {});
     document.getElementById("profMemo").value = m.prof || "";
@@ -620,10 +640,10 @@
       prof: document.getElementById("profMemo").value,
       soo: document.getElementById("sooMemo").value
     }));
-    alert("교수님·수연쌤 서술형 메모가 저장되었습니다.");
+    alert("교수님·수연쌤 메모가 저장되었습니다.");
   });
 
-  // 시트 설정 모달
+  // 시트 설정
   function openSettings() {
     const cfg = safeParse(localStorage.getItem(LS_CFG), {});
     document.getElementById("cfgUrl").value = cfg.url || "";
@@ -642,7 +662,6 @@
     document.getElementById("snapStatus").textContent = "구글 시트 연동 설정이 저장되었습니다.";
   });
 
-  // 공통 시트 전송 함수
   async function pushToSheet(payload, statusEl, timeStr) {
     const cfg = safeParse(localStorage.getItem(LS_CFG), {});
     if (cfg.url && cfg.key) {
@@ -655,51 +674,52 @@
         statusEl.textContent = timeStr + " — 기기 저장 완료 (시트 전송 확인 필요)";
       }
     } else {
-      statusEl.textContent = timeStr + " — 기기 저장 완료 (우측 상단 시트 연동 가능)";
+      statusEl.textContent = timeStr + " — 기기 저장 완료 (상단 시트 연동 가능)";
     }
   }
 
   // 1) 하루 중 스냅샷 저장
   document.getElementById("btnSaveSnap").addEventListener("click", async function() {
-    const now = new Date().toLocaleString("ko-KR");
+    const nowDate = new Date();
+    const nowStr = nowDate.toLocaleString("ko-KR");
     const cog = getSelectedChips("cogChips").join(", ");
     const moodTags = getSelectedChips("moodChips").join(", ");
-    const moodScore = document.getElementById("moodScore").value;
+    const moodScore = Number(document.getElementById("moodScore").value);
     const mood = (moodTags ? moodTags + " " : "") + "(강도 " + moodScore + "/5)";
+    const safetyTags = getSelectedChips("safetyChips").join(", ");
     const sf = Number(document.getElementById("sFreq").value);
     const sr = Number(document.getElementById("sRisk").value);
     const hf = Number(document.getElementById("hFreq").value);
     const hr = Number(document.getElementById("hRisk").value);
-    const safety = "자살사고(빈도" + sf + "/위험" + sr + "), 자해사고(빈도" + hf + "/위험" + hr + ")";
+    const maxRisk = Math.max(sf, sr, hf, hr);
+    const safety = (safetyTags ? safetyTags + " · " : "") +
+      "자살사고(빈도" + sf + "/위험" + sr + "), 자해사고(빈도" + hf + "/위험" + hr + ")";
     const note = document.getElementById("snapNote").value.trim();
     const profMemo = document.getElementById("profMemo").value.trim();
     const sooyeonMemo = document.getElementById("sooMemo").value.trim();
 
     const item = {
-      type: "하루 중", time: now, cog: cog, mood: mood, body: "",
+      type: "하루 중", ts: nowDate.getTime(), time: nowStr,
+      cog: cog, mood: mood, moodScore: moodScore, body: "",
       safety: safety, routine: note ? "메모: " + note : "",
-      profMemo: profMemo, sooyeonMemo: sooyeonMemo,
-      maxRisk: Math.max(sf, sr, hf, hr)
+      profMemo: profMemo, sooyeonMemo: sooyeonMemo, maxRisk: maxRisk
     };
     const logs = safeParse(localStorage.getItem(LS_LOGS), []);
     logs.unshift(item);
     localStorage.setItem(LS_LOGS, JSON.stringify(logs));
-    renderLogs();
+    renderAll();
 
     await pushToSheet({
       cognition: "[하루 중] " + (cog || "특이사항 없음"),
-      mood: mood,
-      body: "",
-      safety: safety,
-      routine: note,
-      profMemo: profMemo,
-      sooyeonMemo: sooyeonMemo
-    }, document.getElementById("snapStatus"), now);
+      mood: mood, body: "", safety: safety, routine: note,
+      profMemo: profMemo, sooyeonMemo: sooyeonMemo
+    }, document.getElementById("snapStatus"), nowStr);
   });
 
   // 2) 하루 끝 회고 저장
   document.getElementById("btnSaveNight").addEventListener("click", async function() {
-    const now = new Date().toLocaleString("ko-KR");
+    const nowDate = new Date();
+    const nowStr = nowDate.toLocaleString("ko-KR");
     const routineList = Array.from(document.querySelectorAll("#routineToggles .toggle-card")).map(function(c) {
       return c.getAttribute("data-name") + " " + (c.classList.contains("done") ? "O" : "X");
     });
@@ -710,26 +730,21 @@
     const sooyeonMemo = document.getElementById("sooMemo").value.trim();
 
     const item = {
-      type: "하루 끝", time: now, cog: "", mood: "",
-      body: bodyStr, safety: "",
+      type: "하루 끝", ts: nowDate.getTime(), time: nowStr,
+      cog: "", mood: "", moodScore: null, body: bodyStr, safety: "",
       routine: routineStr + (reviewStr ? " | 회고: " + reviewStr : ""),
-      profMemo: profMemo, sooyeonMemo: sooyeonMemo,
-      maxRisk: 0
+      profMemo: profMemo, sooyeonMemo: sooyeonMemo, maxRisk: 0
     };
     const logs = safeParse(localStorage.getItem(LS_LOGS), []);
     logs.unshift(item);
     localStorage.setItem(LS_LOGS, JSON.stringify(logs));
-    renderLogs();
+    renderAll();
 
     await pushToSheet({
       cognition: "[하루 끝 회고]",
-      mood: "",
-      body: bodyStr,
-      safety: "",
-      routine: item.routine,
-      profMemo: profMemo,
-      sooyeonMemo: sooyeonMemo
-    }, document.getElementById("nightStatus"), now);
+      mood: "", body: bodyStr, safety: "", routine: item.routine,
+      profMemo: profMemo, sooyeonMemo: sooyeonMemo
+    }, document.getElementById("nightStatus"), nowStr);
   });
 
   // 시트 불러오기
@@ -742,54 +757,175 @@
       const res = await fetch(cfg.url + "?key=" + encodeURIComponent(cfg.key));
       const rows = await res.json();
       const parsed = rows.slice(1).reverse().map(function(r) {
-        const cStr = String(r.at(1) || "");
+        const dt = new Date(r[0]);
+        const cStr = String(r[1] || "");
+        const mStr = String(r[2] || "");
+        const safetyStr = String(r[4] || "");
         const isNight = cStr.indexOf("[하루 끝") !== -1;
-        const safetyStr = String(r.at(4) || "");
-        const isHigh = "345".split("").some(function(n) { return safetyStr.indexOf(n) !== -1; });
+        const mMatch = mStr.match(/강도\s*(\d)/);
+        const sNums = safetyStr.match(/\d/g) || [];
+        const maxR = sNums.length ? Math.max.apply(null, sNums.map(Number)) : 0;
         return {
           type: isNight ? "하루 끝" : "하루 중",
-          time: new Date(r.at(0)).toLocaleString("ko-KR"),
+          ts: isNaN(dt.getTime()) ? Date.now() : dt.getTime(),
+          time: isNaN(dt.getTime()) ? String(r[0]) : dt.toLocaleString("ko-KR"),
           cog: cStr.replace("[하루 중] ", "").replace("[하루 끝 회고]", ""),
-          mood: r.at(2) || "",
-          body: r.at(3) || "",
+          mood: mStr,
+          moodScore: mMatch ? Number(mMatch[1]) : null,
+          body: r[3] || "",
           safety: safetyStr,
-          routine: r.at(5) || "",
-          profMemo: r.at(6) || "",
-          sooyeonMemo: r.at(7) || "",
-          maxRisk: isHigh ? 3 : 0
+          routine: r[5] || "",
+          profMemo: r[6] || "",
+          sooyeonMemo: r[7] || "",
+          maxRisk: maxR
         };
       });
       localStorage.setItem(LS_LOGS, JSON.stringify(parsed));
-      renderLogs();
+      renderAll();
       st.textContent = "구글 시트에서 " + parsed.length + "건 불러오기 완료";
     } catch (e) {
       st.textContent = "불러오기 실패: 배포 URL과 비밀번호를 확인해 주세요.";
     }
   });
 
-  // 타임라인 및 KPI 렌더링
-  function renderLogs() {
+  // 필터링
+  function getFilteredLogs() {
     const logs = safeParse(localStorage.getItem(LS_LOGS), []);
+    const now = new Date();
+    if (currentFilter === "today") {
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      return logs.filter(function(l) { return (l.ts || 0) >= startToday; });
+    }
+    if (currentFilter === "7d") {
+      const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+      return logs.filter(function(l) { return (l.ts || 0) >= sevenDaysAgo; });
+    }
+    return logs;
+  }
+
+  // 그래프 1: 추이 SVG 렌더링
+  function renderTrendChart(logs) {
+    const box = document.getElementById("trendChartBox");
+    const snaps = logs.filter(function(l) { return l.type !== "하루 끝" && l.moodScore != null; }).slice(0, 12).reverse();
+    if (snaps.length === 0) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:14px 0;text-align:center;">하루 중 기록이 쌓이면 기분·안전 추이 그래프가 표시됩니다.</div>';
+      return;
+    }
+
+    const w = 320, h = 115, padX = 18, padY = 16;
+    const plotW = w - padX * 2, plotH = h - padY * 2;
+    const stepX = snaps.length > 1 ? plotW / (snaps.length - 1) : 0;
+
+    function getY(val) {
+      return padY + plotH - ((Math.max(0, Math.min(5, val)) / 5) * plotH);
+    }
+
+    let moodPts = [], safetyPts = [];
+    let circles = "", xLabels = "";
+    snaps.forEach(function(s, i) {
+      const x = snaps.length > 1 ? (padX + i * stepX) : (w / 2);
+      const ym = getY(s.moodScore || 0);
+      const ys = getY(s.maxRisk || 0);
+      moodPts.push(x.toFixed(1) + "," + ym.toFixed(1));
+      safetyPts.push(x.toFixed(1) + "," + ys.toFixed(1));
+      circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ym.toFixed(1) + '" r="3.5" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>';
+      circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="3" fill="#dc2626" stroke="#fff" stroke-width="1"/>';
+      if (i === 0 || i === snaps.length - 1 || i === Math.floor(snaps.length / 2)) {
+        const d = new Date(s.ts || Date.now());
+        const lbl = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + "시";
+        xLabels += '<text x="' + x.toFixed(1) + '" y="' + (h - 2) + '" font-size="9" fill="#645c84" text-anchor="middle">' + lbl + '</text>';
+      }
+    });
+
+    let grid = "";
+    [1, 3, 5].forEach(function(v) {
+      const gy = getY(v).toFixed(1);
+      grid += '<line x1="' + padX + '" y1="' + gy + '" x2="' + (w - padX) + '" y2="' + gy + '" stroke="#e4dcfb" stroke-dasharray="3 3"/>';
+      grid += '<text x="4" y="' + (Number(gy) + 3) + '" font-size="9" fill="#8b7fa8">' + v + '</text>';
+    });
+
+    box.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' +
+        grid +
+        (snaps.length > 1 ? '<polyline fill="none" stroke="#7c3aed" stroke-width="2.2" points="' + moodPts.join(" ") + '"/>' : '') +
+        (snaps.length > 1 ? '<polyline fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" points="' + safetyPts.join(" ") + '"/>' : '') +
+        circles + xLabels +
+      '</svg>';
+  }
+
+  // 그래프 2: 인지·각성 6대 지표 막대 그래프
+  function renderCogBars(logs) {
+    const items = ["멍함", "집중력 저하", "과사고", "반추", "현실감 저하", "피주시감·존재감"];
+    const counts = {};
+    items.forEach(function(k) { counts[k] = 0; });
+    logs.forEach(function(l) {
+      String(l.cog || "").split(",").map(function(s) { return s.trim(); }).forEach(function(t) {
+        if (counts.hasOwnProperty(t)) counts[t] += 1;
+      });
+    });
+    const maxVal = Math.max.apply(null, Object.values(counts).concat([1]));
+    document.getElementById("cogBarBox").innerHTML = items.map(function(name) {
+      const c = counts[name];
+      const pct = Math.round((c / maxVal) * 100);
+      return '<div class="bar-row">' +
+        '<span class="bar-name">' + name + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
+        '<span class="bar-cnt">' + c + '회</span>' +
+      '</div>';
+    }).join("");
+  }
+
+  // 그래프 3: 시간대별 분포
+  function renderTimeOfDay(logs) {
+    const buckets = [
+      { label: "새벽(00-06)", count: 0 },
+      { label: "오전(06-12)", count: 0 },
+      { label: "오후(12-18)", count: 0 },
+      { label: "밤(18-24)", count: 0 }
+    ];
+    logs.forEach(function(l) {
+      if (l.type === "하루 끝") return;
+      const h = new Date(l.ts || Date.now()).getHours();
+      if (h < 6) buckets[0].count++;
+      else if (h < 12) buckets[1].count++;
+      else if (h < 18) buckets[2].count++;
+      else buckets[3].count++;
+    });
+    const maxC = Math.max.apply(null, buckets.map(function(b) { return b.count; }).concat([1]));
+    document.getElementById("todBox").innerHTML = buckets.map(function(b) {
+      const barH = Math.max(4, Math.round((b.count / maxC) * 44));
+      return '<div class="tod-col">' +
+        '<div class="tod-bar-wrap"><div class="tod-bar" style="height:' + barH + 'px;"></div></div>' +
+        '<div class="tod-val">' + b.count + '건</div>' +
+        '<div class="tod-lbl">' + b.label + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderAll() {
+    const logs = getFilteredLogs();
     document.getElementById("kpiTotal").textContent = logs.length;
     document.getElementById("kpiSafety").textContent = logs.filter(function(l) { return l.maxRisk >= 3; }).length;
 
-    const freq = {};
-    logs.forEach(function(l) {
-      String(l.cog || "").split(",").map(function(s) { return s.trim(); }).filter(function(t) {
-        return t && t !== "특이사항 없음";
-      }).forEach(function(t) {
-        freq[t] = (freq[t] || 0) + 1;
-      });
-    });
-    const sorted = Object.entries(freq).sort(function(a, b) { return b.at(1) - a.at(1); });
-    document.getElementById("kpiCog").textContent = sorted.length ? sorted.at(0).at(0) : "-";
+    const moodLogs = logs.filter(function(l) { return l.moodScore != null; });
+    const avgMood = moodLogs.length
+      ? (moodLogs.reduce(function(acc, l) { return acc + l.moodScore; }, 0) / moodLogs.length).toFixed(1)
+      : "-";
+    document.getElementById("kpiMoodAvg").textContent = avgMood === "-" ? "-" : (avgMood + "/5");
+
+    const nightLogs = logs.filter(function(l) { return l.type === "하루 끝"; });
+    const medDone = nightLogs.filter(function(l) { return String(l.routine).indexOf("취침약 O") !== -1; }).length;
+    document.getElementById("kpiMed").textContent = nightLogs.length ? (medDone + "/" + nightLogs.length) : "-";
+
+    renderTrendChart(logs);
+    renderCogBars(logs);
+    renderTimeOfDay(logs);
 
     const html = logs.map(function(l) {
       const isNight = l.type === "하루 끝";
       const memos = [];
       if (l.profMemo) memos.push("교수님: " + escapeHtml(l.profMemo));
       if (l.sooyeonMemo) memos.push("수연쌤: " + escapeHtml(l.sooyeonMemo));
-
       return '<div class="tl-item ' + (isNight ? 'is-night' : '') + '">' +
         '<div class="tl-head">' +
           '<span class="tl-time">' + escapeHtml(l.time) + '</span>' +
@@ -806,11 +942,11 @@
       '</div>';
     }).join("");
 
-    document.getElementById("logList").innerHTML = html || '<div style="color:var(--text-sub);font-size:13px;">아직 기록된 타임스탬프가 없습니다.</div>';
+    document.getElementById("logList").innerHTML = html || '<div style="color:var(--text-sub);font-size:13px;">선택한 기간에 기록이 없습니다.</div>';
   }
 
   loadMemos();
-  renderLogs();
+  renderAll();
 </script>
 </body>
 </html>
