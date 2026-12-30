@@ -256,7 +256,7 @@
     }
     .f-btn.active { background: var(--surface); color: var(--primary-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin-bottom: 16px; }
     .kpi-box {
       background: var(--surface-alt); border: 1px solid var(--border);
       border-radius: 14px; padding: 10px 6px; text-align: center;
@@ -272,7 +272,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
       margin-bottom: 10px; font-size: 12px; font-weight: 800; color: var(--primary-dark);
     }
-    .legend { display: flex; gap: 10px; font-size: 11px; font-weight: 600; color: var(--text-sub); }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; font-weight: 600; color: var(--text-sub); }
     .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
 
     .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
@@ -477,6 +477,159 @@
               </div>
             </button>
           </div>
+
+          <div class="sec-label" style="margin-top:16px;"><span>불안 정도 세분화 (1개 선택)</span></div>
+          <div class="func-list" id="anxietyLevelList">
+            <button type="button" class="func-btn active" data-level="0" data-label="불안 없음">
+              <div class="func-left">
+                <span class="func-num">0</span>
+                <span class="func-main">불안 없음</span>
+              </div>
+              <span class="func-sub">평온·안정</span>
+            </button>
+            <button type="button" class="func-btn" data-level="1" data-label="미약한 불안">
+              <div class="func-left">
+                <span class="func-num">1</span>
+                <span class="func-main">미약한 불안</span>
+              </div>
+              <span class="func-sub">가벼운 긴장·신경 쓰임</span>
+            </button>
+            <button type="button" class="func-btn" data-level="2" data-label="경계·초조">
+              <div class="func-left">
+                <span class="func-num">2</span>
+                <span class="func-main">경계·초조</span>
+              </div>
+              <span class="func-sub">두근거림·안절부절</span>
+            </button>
+            <button type="button" class="func-btn" data-level="3" data-label="뚜렷한 불안">
+              <div class="func-left">
+                <span class="func-num">3</span>
+                <span class="func-main">뚜렷한 불안</span>
+              </div>
+              <span class="func-sub">집중 어려움·압박감</span>
+            </button>
+            <button type="button" class="func-btn" data-level="4" data-label="심한 불안">
+              <div class="func-left">
+                <span class="func-num">4</span>
+                <span class="func-main">심한 불안·공황 전조</span>
+              </div>
+              <span class="func-sub">숨 가쁨·감당 버거움</span>
+            </button>
+            <button type="button" class="func-btn" data-level="5" data-label="극심한 불안">
+              <div class="func-left">
+                <span class="func-num">5</span>
+                <span class="func-main">극심한 불안·공황</span>
+              </div>
+              <span class="func-sub">통제 불가·즉각 안정 필요</span>
+            </button>
+            <button type="button" class="func-btn" data-level="-1" data-label="모르겠음">
+              <div class="func-left">
+                <span class="func-main">모르겠음</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="sec-label" style="margin-top:16px;"><span>스트레스 정도 세분화 (1개 선택)</span></div>
+          <div class="func-list" id="stressLevelList">
+            <button type="button" class="func-btn active" data-level="0" data-label="스트레스 없음">
+              <div class="func-left">
+                <span class="func-num">0</span>
+                <span class="func-main">스트레스 없음</span>
+              </div>
+              <span class="func-sub">평온·부담 없음</span>
+            </button>
+            <button type="button" class="func-btn" data-level="1" data-label="경미한 스트레스">
+              <div class="func-left">
+                <span class="func-num">1</span>
+                <span class="func-main">경미한 스트레스</span>
+              </div>
+              <span class="func-sub">가벼운 압박·거슬림</span>
+            </button>
+            <button type="button" class="func-btn" data-level="2" data-label="보통 스트레스">
+              <div class="func-left">
+                <span class="func-num">2</span>
+                <span class="func-main">보통 스트레스</span>
+              </div>
+              <span class="func-sub">신경 쓰임·긴장 동반</span>
+            </button>
+            <button type="button" class="func-btn" data-level="3" data-label="높은 스트레스">
+              <div class="func-left">
+                <span class="func-num">3</span>
+                <span class="func-main">높은 스트레스</span>
+              </div>
+              <span class="func-sub">부담 큼·예민해짐</span>
+            </button>
+            <button type="button" class="func-btn" data-level="4" data-label="심한 스트레스">
+              <div class="func-left">
+                <span class="func-num">4</span>
+                <span class="func-main">심한 스트레스</span>
+              </div>
+              <span class="func-sub">압도감·대처 버거움</span>
+            </button>
+            <button type="button" class="func-btn" data-level="5" data-label="극심한 스트레스">
+              <div class="func-left">
+                <span class="func-num">5</span>
+                <span class="func-main">극심한 스트레스</span>
+              </div>
+              <span class="func-sub">한계·즉각 안정 필요</span>
+            </button>
+            <button type="button" class="func-btn" data-level="-1" data-label="모르겠음">
+              <div class="func-left">
+                <span class="func-main">모르겠음</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="sec-label" style="margin-top:16px;"><span>피로도 세분화 (1개 선택)</span></div>
+          <div class="func-list" id="fatigueLevelList">
+            <button type="button" class="func-btn active" data-level="0" data-label="피로 없음">
+              <div class="func-left">
+                <span class="func-num">0</span>
+                <span class="func-main">피로 없음</span>
+              </div>
+              <span class="func-sub">개운·컨디션 양호</span>
+            </button>
+            <button type="button" class="func-btn" data-level="1" data-label="가벼운 피로">
+              <div class="func-left">
+                <span class="func-num">1</span>
+                <span class="func-main">가벼운 피로</span>
+              </div>
+              <span class="func-sub">약간 나른함</span>
+            </button>
+            <button type="button" class="func-btn" data-level="2" data-label="보통 피로">
+              <div class="func-left">
+                <span class="func-num">2</span>
+                <span class="func-main">보통 피로</span>
+              </div>
+              <span class="func-sub">쉬고 싶음·집중 저하</span>
+            </button>
+            <button type="button" class="func-btn" data-level="3" data-label="뚜렷한 피로">
+              <div class="func-left">
+                <span class="func-num">3</span>
+                <span class="func-main">뚜렷한 피로</span>
+              </div>
+              <span class="func-sub">몸 무거움·기력 저하</span>
+            </button>
+            <button type="button" class="func-btn" data-level="4" data-label="심한 피로">
+              <div class="func-left">
+                <span class="func-num">4</span>
+                <span class="func-main">심한 피로</span>
+              </div>
+              <span class="func-sub">움직이기 버거움·탈진감</span>
+            </button>
+            <button type="button" class="func-btn" data-level="5" data-label="극심한 탈진">
+              <div class="func-left">
+                <span class="func-num">5</span>
+                <span class="func-main">극심한 탈진</span>
+              </div>
+              <span class="func-sub">수행 불가·즉각 휴식 필요</span>
+            </button>
+            <button type="button" class="func-btn" data-level="-1" data-label="모르겠음">
+              <div class="func-left">
+                <span class="func-main">모르겠음</span>
+              </div>
+            </button>
+          </div>
         </div>
 
         <div class="safety-card">
@@ -642,6 +795,9 @@
       <div class="kpi-row">
         <div class="kpi-box"><span class="kpi-num" id="kpiTotal">0</span><span class="kpi-lbl">기간 내 기록</span></div>
         <div class="kpi-box"><span class="kpi-num" id="kpiFuncAvg">-</span><span class="kpi-lbl">평균 기능부담</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiAnxAvg" style="color:#d97706;">-</span><span class="kpi-lbl">평균 불안도</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiStressAvg" style="color:#0d9488;">-</span><span class="kpi-lbl">평균 스트레스</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiFatigueAvg" style="color:#2563eb;">-</span><span class="kpi-lbl">평균 피로도</span></div>
         <div class="kpi-box"><span class="kpi-num" id="kpiSafety" style="color:var(--danger);">0</span><span class="kpi-lbl">안전 신호(≥3)</span></div>
         <div class="kpi-box"><span class="kpi-num" id="kpiMed">-</span><span class="kpi-lbl">취침약 복용</span></div>
         <div class="kpi-box"><span class="kpi-num" id="kpiNap">0회</span><span class="kpi-lbl">낮잠 (횟수·평균)</span></div>
@@ -649,9 +805,12 @@
 
       <div class="chart-card">
         <div class="chart-head">
-          <span>📈 타임스탬프별 일상기능 · 안전 추이 (최근 12건)</span>
+          <span>📈 타임스탬프별 기능 · 불안 · 스트레스 · 피로 · 안전 추이 (최근 12건)</span>
           <div class="legend">
             <span><i class="dot" style="background:#7c3aed;"></i>기능부담(1~5)</span>
+            <span><i class="dot" style="background:#d97706;"></i>불안도(0~5)</span>
+            <span><i class="dot" style="background:#0d9488;"></i>스트레스(0~5)</span>
+            <span><i class="dot" style="background:#2563eb;"></i>피로도(0~5)</span>
             <span><i class="dot" style="background:#dc2626;"></i>안전위험(0~5)</span>
           </div>
         </div>
@@ -729,6 +888,12 @@
   var currentFilter = "7d";
   var selectedFuncLevel = 1;
   var selectedFuncLabel = "일상 유지 가능";
+  var selectedAnxietyLevel = 0;
+  var selectedAnxietyLabel = "불안 없음";
+  var selectedStressLevel = 0;
+  var selectedStressLabel = "스트레스 없음";
+  var selectedFatigueLevel = 0;
+  var selectedFatigueLabel = "피로 없음";
   var editingNightId = null;
   var editingSnapId = null;
   var memoryStore = {};
@@ -884,7 +1049,7 @@
     function setFuncLevel(level) {
       var targetLevel = String(level);
       var matched = null;
-      document.querySelectorAll(".func-btn").forEach(function (b) {
+      document.querySelectorAll("#funcLevelList .func-btn").forEach(function (b) {
         var isMatch = b.getAttribute("data-level") === targetLevel;
         b.classList.toggle("active", isMatch);
         if (isMatch) matched = b;
@@ -895,9 +1060,69 @@
       }
     }
 
-    document.querySelectorAll(".func-btn").forEach(function (btn) {
+    document.querySelectorAll("#funcLevelList .func-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setFuncLevel(btn.getAttribute("data-level"));
+      });
+    });
+
+    function setAnxietyLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#anxietyLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedAnxietyLevel = Number(matched.getAttribute("data-level"));
+        selectedAnxietyLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+
+    document.querySelectorAll("#anxietyLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setAnxietyLevel(btn.getAttribute("data-level"));
+      });
+    });
+
+    function setStressLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#stressLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedStressLevel = Number(matched.getAttribute("data-level"));
+        selectedStressLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+
+    document.querySelectorAll("#stressLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setStressLevel(btn.getAttribute("data-level"));
+      });
+    });
+
+    function setFatigueLevel(level) {
+      var targetLevel = String(level);
+      var matched = null;
+      document.querySelectorAll("#fatigueLevelList .func-btn").forEach(function (b) {
+        var isMatch = b.getAttribute("data-level") === targetLevel;
+        b.classList.toggle("active", isMatch);
+        if (isMatch) matched = b;
+      });
+      if (matched) {
+        selectedFatigueLevel = Number(matched.getAttribute("data-level"));
+        selectedFatigueLabel = matched.getAttribute("data-label") || "";
+      }
+    }
+
+    document.querySelectorAll("#fatigueLevelList .func-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setFatigueLevel(btn.getAttribute("data-level"));
       });
     });
 
@@ -962,6 +1187,9 @@
         c.classList.remove("active");
       });
       setFuncLevel(1);
+      setAnxietyLevel(0);
+      setStressLevel(0);
+      setFatigueLevel(0);
       if (byId("sFreq")) byId("sFreq").value = "0";
       if (byId("sRisk")) byId("sRisk").value = "0";
       if (byId("hFreq")) byId("hFreq").value = "0";
@@ -987,8 +1215,16 @@
 
       var rawMood = String(logItem.mood || "");
       var moodTagStr = rawMood
-        .replace(/\s*·?\s*\\(\d단계:[^)]+\\)\s*$/, "")
-        .replace(/\s*·\s*모르겠음\s*$/, "");
+        .replace(/\s*·?\s*불안\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*불안:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*스트레스\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*스트레스:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*피로도\s*\d단계\\([^)]+\\)/g, "")
+        .replace(/\s*·?\s*피로도:\s*모르겠음/g, "")
+        .replace(/\s*·?\s*\\(\d단계:\s*[^)]+\\)/g, "")
+        .replace(/\s*·?\s*모르겠음\s*$/g, "")
+        .replace(/^\s*·\s*|\s*·\s*$/g, "")
+        .trim();
       if (logItem.funcLevel == null && rawMood.trim() === "모르겠음") {
         moodTagStr = "";
       }
@@ -1003,8 +1239,35 @@
 
       setFuncLevel(logItem.funcLevel != null ? logItem.funcLevel : 0);
 
+      if (logItem.anxietyLevel !== undefined) {
+        setAnxietyLevel(logItem.anxietyLevel != null ? logItem.anxietyLevel : -1);
+      } else {
+        var anxMatch = rawMood.match(/불안\s*(\d)단계\\(/);
+        if (anxMatch) setAnxietyLevel(Number(anxMatch[1]));
+        else if (rawMood.indexOf("불안: 모르겠음") !== -1) setAnxietyLevel(-1);
+        else setAnxietyLevel(0);
+      }
+
+      if (logItem.stressLevel !== undefined) {
+        setStressLevel(logItem.stressLevel != null ? logItem.stressLevel : -1);
+      } else {
+        var stressMatch = rawMood.match(/스트레스\s*(\d)단계\(/);
+        if (stressMatch) setStressLevel(Number(stressMatch[1]));
+        else if (rawMood.indexOf("스트레스: 모르겠음") !== -1) setStressLevel(-1);
+        else setStressLevel(0);
+      }
+
+      if (logItem.fatigueLevel !== undefined) {
+        setFatigueLevel(logItem.fatigueLevel != null ? logItem.fatigueLevel : -1);
+      } else {
+        var fatMatch = rawMood.match(/피로도\s*(\d)단계\(/);
+        if (fatMatch) setFatigueLevel(Number(fatMatch[1]));
+        else if (rawMood.indexOf("피로도: 모르겠음") !== -1) setFatigueLevel(-1);
+        else setFatigueLevel(0);
+      }
+
       var safetyStr = String(logItem.safety || "");
-      var safetyPrefix = safetyStr.split("자살사고(")[0].replace(/·\s*$/, "");
+      var safetyPrefix = (safetyStr.split("자살사고(")[0] || "").replace(/·\s*$/, "");
       var safetySet = {};
       safetyPrefix.split(",").forEach(function (s) {
         var t = s.trim();
@@ -1014,7 +1277,7 @@
         c.classList.toggle("active", !!safetySet[c.textContent.trim()]);
       });
 
-      var sMatch = safetyStr.match(/자살사고\\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+?)\\),\s*자해사고\\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+)\\)$/);
+      var sMatch = safetyStr.match(/자살사고\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+?)\\),\s*자해사고\\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+)\\)$/);
       if (sMatch) {
         if (byId("sFreq")) byId("sFreq").value = sMatch[1] === "모르겠음" ? "-1" : sMatch[1];
         setSelectByLabel("sRisk", sMatch[2]);
@@ -1201,7 +1464,16 @@
       var funcText = selectedFuncLevel === 0
         ? "모르겠음"
         : "(" + selectedFuncLevel + "단계: " + selectedFuncLabel + ")";
-      var mood = (moodTags ? moodTags + " · " : "") + funcText;
+      var anxText = selectedAnxietyLevel < 0
+        ? "불안: 모르겠음"
+        : "불안 " + selectedAnxietyLevel + "단계(" + selectedAnxietyLabel + ")";
+      var stressText = selectedStressLevel < 0
+        ? "스트레스: 모르겠음"
+        : "스트레스 " + selectedStressLevel + "단계(" + selectedStressLabel + ")";
+      var fatigueText = selectedFatigueLevel < 0
+        ? "피로도: 모르겠음"
+        : "피로도 " + selectedFatigueLevel + "단계(" + selectedFatigueLabel + ")";
+      var mood = (moodTags ? moodTags + " · " : "") + funcText + " · " + anxText + " · " + stressText + " · " + fatigueText;
       var safetyTags = getSelectedChips("safetyChips").join(", ");
 
       var sf = Number(byId("sFreq") ? byId("sFreq").value : 0);
@@ -1239,6 +1511,12 @@
           target.mood = mood;
           target.funcLevel = selectedFuncLevel > 0 ? selectedFuncLevel : null;
           target.funcLabel = selectedFuncLabel;
+          target.anxietyLevel = selectedAnxietyLevel >= 0 ? selectedAnxietyLevel : null;
+          target.anxietyLabel = selectedAnxietyLabel;
+          target.stressLevel = selectedStressLevel >= 0 ? selectedStressLevel : null;
+          target.stressLabel = selectedStressLabel;
+          target.fatigueLevel = selectedFatigueLevel >= 0 ? selectedFatigueLevel : null;
+          target.fatigueLabel = selectedFatigueLabel;
           target.body = napStr;
           target.napTime = napTime;
           target.napDuration = napDuration;
@@ -1268,6 +1546,12 @@
         mood: mood,
         funcLevel: selectedFuncLevel > 0 ? selectedFuncLevel : null,
         funcLabel: selectedFuncLabel,
+        anxietyLevel: selectedAnxietyLevel >= 0 ? selectedAnxietyLevel : null,
+        anxietyLabel: selectedAnxietyLabel,
+        stressLevel: selectedStressLevel >= 0 ? selectedStressLevel : null,
+        stressLabel: selectedStressLabel,
+        fatigueLevel: selectedFatigueLevel >= 0 ? selectedFatigueLevel : null,
+        fatigueLabel: selectedFatigueLabel,
         body: napStr,
         napTime: napTime,
         napDuration: napDuration,
@@ -1340,6 +1624,12 @@
         mood: "",
         funcLevel: null,
         funcLabel: "",
+        anxietyLevel: null,
+        anxietyLabel: "",
+        stressLevel: null,
+        stressLabel: "",
+        fatigueLevel: null,
+        fatigueLabel: "",
         body: bodyStr,
         napTime: "",
         napDuration: null,
@@ -1409,6 +1699,9 @@
           var sooStr = String(colSoo || "");
           var isNight = cStr.indexOf("하루 끝") !== -1;
           var fMatch = mStr.match(funcRe) || mStr.match(/강도\s*(\d)/);
+          var aMatch = mStr.match(/불안\s*(\d)단계\\(([^)]+)\\)/);
+          var sMatch = mStr.match(/스트레스\s*(\d)단계\\(([^)]+)\\)/);
+          var ftMatch = mStr.match(/피로도\s*(\d)단계\\(([^)]+)\\)/);
           var maxR = parseMaxRiskFromText(safetyStr);
           var napDurMatch = bStr.match(/낮잠\([^)]*?([\d.]+)\s*시간/);
 
@@ -1421,6 +1714,12 @@
             mood: mStr,
             funcLevel: fMatch ? Number(fMatch[1]) : null,
             funcLabel: fMatch && fMatch[2] ? fMatch[2] : "",
+            anxietyLevel: aMatch ? Number(aMatch[1]) : null,
+            anxietyLabel: aMatch && aMatch[2] ? aMatch[2] : "",
+            stressLevel: sMatch ? Number(sMatch[1]) : null,
+            stressLabel: sMatch && sMatch[2] ? sMatch[2] : "",
+            fatigueLevel: ftMatch ? Number(ftMatch[1]) : null,
+            fatigueLabel: ftMatch && ftMatch[2] ? ftMatch[2] : "",
             body: bStr,
             napTime: "",
             napDuration: napDurMatch ? Number(napDurMatch[1]) : null,
@@ -1456,9 +1755,11 @@
     function renderTrendChart(logs) {
       var box = byId("trendChartBox");
       if (!box) return;
-      var snaps = logs.filter(function (l) { return l.type !== "하루 끝" && l.funcLevel != null; }).slice(0, 12).reverse();
+      var snaps = logs.filter(function (l) {
+        return l.type !== "하루 끝" && (l.funcLevel != null || l.anxietyLevel != null || l.stressLevel != null || l.fatigueLevel != null);
+      }).slice(0, 12).reverse();
       if (snaps.length === 0) {
-        box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:14px 0;text-align:center;">일상 기능 단계가 포함된 하루 중 기록이 쌓이면 추이 그래프가 표시됩니다.</div>';
+        box.innerHTML = '<div style="font-size:12px;color:var(--text-sub);padding:14px 0;text-align:center;">일상 기능, 불안, 스트레스 또는 피로도 단계가 포함된 하루 중 기록이 쌓이면 추이 그래프가 표시됩니다.</div>';
         return;
       }
 
@@ -1470,28 +1771,46 @@
         return padY + plotH - ((Math.max(0, Math.min(5, val)) / 5) * plotH);
       }
 
-      var yLabels = { 5: "5 한계", 4: "4 벅참", 3: "3 흔들", 2: "2 버팀", 1: "1 유지" };
-      var levels = Array.of(5, 4, 3, 2, 1);
+      var yLabels = { 5: "5", 4: "4", 3: "3", 2: "2", 1: "1", 0: "0" };
+      var levels = Array.of(5, 4, 3, 2, 1, 0);
       var grid = "";
       levels.forEach(function (v) {
         var gy = getY(v).toFixed(1);
         grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (w - padR) + '" y2="' + gy + '" stroke="#e4dcfb" stroke-dasharray="3 3"/>';
-        grid += '<text x="2" y="' + (Number(gy) + 3) + '" font-size="8.5" font-weight="700" fill="#645c84">' + yLabels[v] + '</text>';
+        grid += '<text x="12" y="' + (Number(gy) + 3) + '" font-size="8.5" font-weight="700" fill="#645c84">' + yLabels[v] + '단계</text>';
       });
 
       var funcPts = [];
+      var anxPts = [];
+      var stressPts = [];
+      var fatPts = [];
       var safetyPts = [];
       var circles = "";
       var xLabels = "";
 
       snaps.forEach(function (s, i) {
         var x = snaps.length > 1 ? (padL + i * stepX) : (padL + plotW / 2);
-        var yf = getY(s.funcLevel || 1);
+        var yf = getY(s.funcLevel != null ? s.funcLevel : 1);
+        var ya = getY(s.anxietyLevel != null ? s.anxietyLevel : 0);
+        var yst = getY(s.stressLevel != null ? s.stressLevel : 0);
+        var yft = getY(s.fatigueLevel != null ? s.fatigueLevel : 0);
         var ys = getY(s.maxRisk || 0);
         funcPts.push(x.toFixed(1) + "," + yf.toFixed(1));
+        anxPts.push(x.toFixed(1) + "," + ya.toFixed(1));
+        stressPts.push(x.toFixed(1) + "," + yst.toFixed(1));
+        fatPts.push(x.toFixed(1) + "," + yft.toFixed(1));
         safetyPts.push(x.toFixed(1) + "," + ys.toFixed(1));
-        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yf.toFixed(1) + '" r="3.8" fill="#7c3aed" stroke="#fff" stroke-width="1.2"/>';
-        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="3" fill="#dc2626" stroke="#fff" stroke-width="1"/>';
+        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yf.toFixed(1) + '" r="3.4" fill="#7c3aed" stroke="#fff" stroke-width="1.1"/>';
+        if (s.anxietyLevel != null) {
+          circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ya.toFixed(1) + '" r="3.1" fill="#d97706" stroke="#fff" stroke-width="1"/>';
+        }
+        if (s.stressLevel != null) {
+          circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yst.toFixed(1) + '" r="3.1" fill="#0d9488" stroke="#fff" stroke-width="1"/>';
+        }
+        if (s.fatigueLevel != null) {
+          circles += '<circle cx="' + x.toFixed(1) + '" cy="' + yft.toFixed(1) + '" r="3.1" fill="#2563eb" stroke="#fff" stroke-width="1"/>';
+        }
+        circles += '<circle cx="' + x.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="2.7" fill="#dc2626" stroke="#fff" stroke-width="1"/>';
         if (i === 0 || i === snaps.length - 1 || i === Math.floor(snaps.length / 2)) {
           var d = new Date(s.ts || Date.now());
           var lbl = (d.getMonth() + 1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + "시";
@@ -1502,8 +1821,11 @@
       box.innerHTML =
         '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' +
           grid +
-          (snaps.length > 1 ? '<polyline fill="none" stroke="#7c3aed" stroke-width="2.3" points="' + funcPts.join(" ") + '"/>' : '') +
-          (snaps.length > 1 ? '<polyline fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" points="' + safetyPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#7c3aed" stroke-width="2.1" points="' + funcPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#d97706" stroke-width="1.9" points="' + anxPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#0d9488" stroke-width="1.9" points="' + stressPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#2563eb" stroke-width="1.9" points="' + fatPts.join(" ") + '"/>' : '') +
+          (snaps.length > 1 ? '<polyline fill="none" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3" points="' + safetyPts.join(" ") + '"/>' : '') +
           circles + xLabels +
         '</svg>';
     }
@@ -1570,6 +1892,24 @@
         ? (funcLogs.reduce(function (acc, l) { return acc + l.funcLevel; }, 0) / funcLogs.length).toFixed(1)
         : "-";
       if (byId("kpiFuncAvg")) byId("kpiFuncAvg").textContent = avgFunc === "-" ? "-" : (avgFunc + "단계");
+
+      var anxLogs = logs.filter(function (l) { return l.anxietyLevel != null && l.anxietyLevel >= 0; });
+      var avgAnx = anxLogs.length
+        ? (anxLogs.reduce(function (acc, l) { return acc + l.anxietyLevel; }, 0) / anxLogs.length).toFixed(1)
+        : "-";
+      if (byId("kpiAnxAvg")) byId("kpiAnxAvg").textContent = avgAnx === "-" ? "-" : (avgAnx + "단계");
+
+      var stressLogs = logs.filter(function (l) { return l.stressLevel != null && l.stressLevel >= 0; });
+      var avgStress = stressLogs.length
+        ? (stressLogs.reduce(function (acc, l) { return acc + l.stressLevel; }, 0) / stressLogs.length).toFixed(1)
+        : "-";
+      if (byId("kpiStressAvg")) byId("kpiStressAvg").textContent = avgStress === "-" ? "-" : (avgStress + "단계");
+
+      var fatigueLogs = logs.filter(function (l) { return l.fatigueLevel != null && l.fatigueLevel >= 0; });
+      var avgFatigue = fatigueLogs.length
+        ? (fatigueLogs.reduce(function (acc, l) { return acc + l.fatigueLevel; }, 0) / fatigueLogs.length).toFixed(1)
+        : "-";
+      if (byId("kpiFatigueAvg")) byId("kpiFatigueAvg").textContent = avgFatigue === "-" ? "-" : (avgFatigue + "단계");
 
       var nightLogs = logs.filter(function (l) { return l.type === "하루 끝"; });
       var medDone = nightLogs.filter(function (l) { return String(l.routine).indexOf("취침약 O") !== -1; }).length;
