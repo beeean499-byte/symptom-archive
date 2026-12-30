@@ -98,6 +98,32 @@
       background: var(--soft); color: var(--primary);
     }
 
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #312e81;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cancel-edit-btn {
+      border: 1px solid #a5b4fc;
+      background: #fff;
+      color: #312e81;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .sec { margin-bottom: 18px; }
     .sec-label {
       display: flex; justify-content: space-between; align-items: center;
@@ -293,8 +319,16 @@
       border: 2px solid #fff; box-shadow: 0 0 0 2px var(--soft-strong);
     }
     .tl-item.is-night::before { background: #312e81; }
-    .tl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .tl-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
     .tl-time { font-size: 12px; font-weight: 800; color: var(--primary-dark); }
+    .tl-actions { display: flex; align-items: center; gap: 5px; }
+    .tl-act-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--primary-dark);
+      padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    }
+    .tl-act-btn:hover { background: var(--soft); }
+    .tl-act-btn.del { border-color: var(--danger-border); color: var(--danger); }
+    .tl-act-btn.del:hover { background: var(--danger-soft); }
     .tl-type {
       font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
       background: var(--soft); color: var(--primary-dark);
@@ -539,6 +573,11 @@
           <span class="card-badge" style="background:#e0e7ff;color:#312e81;">일상관리 · 신체·수면</span>
         </div>
 
+        <div class="edit-banner" id="nightEditBanner">
+          <span>✏ 편집 중: <span id="nightEditTime"></span></span>
+          <button type="button" class="cancel-edit-btn" id="btnCancelNightEdit">편집 취소</button>
+        </div>
+
         <div class="sec">
           <div class="sec-label"><span>일상관리 · 취침약 (눌러서 O / X / 모르겠음 전환)</span></div>
           <div class="routine-grid" id="routineToggles">
@@ -685,6 +724,7 @@
   var currentFilter = "7d";
   var selectedFuncLevel = 1;
   var selectedFuncLabel = "일상 유지 가능";
+  var editingNightId = null;
   var memoryStore = {};
 
   function getStorage(key) {
@@ -710,6 +750,23 @@
     }
   }
 
+  function makeId() {
+    return "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function loadLogs() {
+    var logs = safeParse(getStorage(LS_LOGS), []);
+    var changed = false;
+    logs.forEach(function (l) {
+      if (!l.id) {
+        l.id = makeId();
+        changed = true;
+      }
+    });
+    if (changed) setStorage(LS_LOGS, JSON.stringify(logs));
+    return logs;
+  }
+
   function escapeHtml(text) {
     return String(text || "")
       .replace(/&/g, "&amp;")
@@ -725,6 +782,22 @@
   function onClick(id, handler) {
     var el = byId(id);
     if (el) el.addEventListener("click", handler);
+  }
+
+  function setToggleCardState(card, state) {
+    var next = (state === "O" || state === "모르겠음") ? state : "X";
+    card.setAttribute("data-state", next);
+    card.classList.remove("done", "unknown");
+    var stateEl = card.querySelector(".t-state");
+    if (next === "O") {
+      card.classList.add("done");
+      if (stateEl) stateEl.textContent = "완료 (O)";
+    } else if (next === "모르겠음") {
+      card.classList.add("unknown");
+      if (stateEl) stateEl.textContent = "모르겠음";
+    } else {
+      if (stateEl) stateEl.textContent = "미완료 (X)";
+    }
   }
 
   function initApp() {
@@ -785,19 +858,7 @@
         if (cur === "X") next = "O";
         else if (cur === "O") next = "모르겠음";
         else next = "X";
-
-        card.setAttribute("data-state", next);
-        card.classList.remove("done", "unknown");
-        var stateEl = card.querySelector(".t-state");
-        if (next === "O") {
-          card.classList.add("done");
-          if (stateEl) stateEl.textContent = "완료 (O)";
-        } else if (next === "모르겠음") {
-          card.classList.add("unknown");
-          if (stateEl) stateEl.textContent = "모르겠음";
-        } else {
-          if (stateEl) stateEl.textContent = "미완료 (X)";
-        }
+        setToggleCardState(card, next);
       });
     });
 
@@ -864,6 +925,76 @@
         return c.textContent.trim();
       });
     }
+
+    function resetNightForm() {
+      editingNightId = null;
+      document.querySelectorAll("#routineToggles .toggle-card").forEach(function (card) {
+        setToggleCardState(card, "X");
+      });
+      document.querySelectorAll("#bodyChips .chip").forEach(function (c) {
+        c.classList.remove("active");
+      });
+      if (byId("nightReview")) byId("nightReview").value = "";
+      if (byId("nightEditBanner")) byId("nightEditBanner").style.display = "none";
+      if (byId("btnSaveNight")) byId("btnSaveNight").textContent = "오늘 하루 끝 회고 저장";
+    }
+
+    function startEditNight(logItem) {
+      editingNightId = logItem.id;
+      var rawRoutine = String(logItem.routine || "");
+      var splitIdx = rawRoutine.indexOf(" | 회고: ");
+      var routinePart = splitIdx !== -1 ? rawRoutine.slice(0, splitIdx) : rawRoutine;
+      var reviewPart = splitIdx !== -1 ? rawRoutine.slice(splitIdx + 7) : "";
+
+      if (splitIdx === -1 && rawRoutine.indexOf("회고: ") === 0) {
+        routinePart = "";
+        reviewPart = rawRoutine.slice(4);
+      }
+
+      var stateMap = {};
+      routinePart.split(",").forEach(function (chunk) {
+        var trimmed = chunk.trim();
+        var m = trimmed.match(/^(.+?)\s+(O|X|모르겠음)$/);
+        if (m) stateMap[m[1].trim()] = m[2];
+      });
+
+      document.querySelectorAll("#routineToggles .toggle-card").forEach(function (card) {
+        var name = card.getAttribute("data-name");
+        setToggleCardState(card, stateMap[name] || "X");
+      });
+
+      var bodySet = {};
+      String(logItem.body || "").split(",").forEach(function (b) {
+        var t = b.trim();
+        if (t) bodySet[t] = true;
+      });
+      document.querySelectorAll("#bodyChips .chip").forEach(function (c) {
+        c.classList.toggle("active", !!bodySet[c.textContent.trim()]);
+      });
+
+      if (byId("nightReview")) byId("nightReview").value = reviewPart;
+      if (byId("nightEditTime")) byId("nightEditTime").textContent = logItem.time || "";
+      if (byId("nightEditBanner")) byId("nightEditBanner").style.display = "flex";
+      if (byId("btnSaveNight")) byId("btnSaveNight").textContent = "수정 내용 저장";
+      if (byId("nightStatus")) byId("nightStatus").textContent = "";
+
+      switchView("night");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteNightLog(id) {
+      if (!window.confirm("이 '하루 끝' 기록을 삭제하시겠습니까?")) return;
+      var logs = loadLogs().filter(function (l) { return l.id !== id; });
+      setStorage(LS_LOGS, JSON.stringify(logs));
+      if (editingNightId === id) resetNightForm();
+      renderAll();
+      if (byId("nightStatus")) byId("nightStatus").textContent = "하루 끝 기록이 삭제되었습니다.";
+    }
+
+    onClick("btnCancelNightEdit", function () {
+      resetNightForm();
+      if (byId("nightStatus")) byId("nightStatus").textContent = "편집이 취소되었습니다.";
+    });
 
     function loadMemos() {
       var m = safeParse(getStorage(LS_MEMO), {});
@@ -965,6 +1096,7 @@
       var sooyeonMemo = byId("sooMemo") ? byId("sooMemo").value.trim() : "";
 
       var item = {
+        id: makeId(),
         type: "하루 중",
         ts: nowDate.getTime(),
         time: nowStr,
@@ -982,7 +1114,7 @@
         maxRisk: maxRisk
       };
 
-      var logs = safeParse(getStorage(LS_LOGS), []);
+      var logs = loadLogs();
       logs.unshift(item);
       setStorage(LS_LOGS, JSON.stringify(logs));
       renderAll();
@@ -1004,8 +1136,6 @@
     });
 
     onClick("btnSaveNight", async function () {
-      var nowDate = new Date();
-      var nowStr = nowDate.toLocaleString("ko-KR");
       var routineList = Array.from(document.querySelectorAll("#routineToggles .toggle-card")).map(function (c) {
         var st = c.getAttribute("data-state") || "X";
         return c.getAttribute("data-name") + " " + st;
@@ -1015,8 +1145,31 @@
       var reviewStr = byId("nightReview") ? byId("nightReview").value.trim() : "";
       var profMemo = byId("profMemo") ? byId("profMemo").value.trim() : "";
       var sooyeonMemo = byId("sooMemo") ? byId("sooMemo").value.trim() : "";
+      var combinedRoutine = routineStr + (reviewStr ? " | 회고: " + reviewStr : "");
 
+      var logs = loadLogs();
+      if (editingNightId) {
+        var targetIdx = logs.findIndex(function (l) { return l.id === editingNightId; });
+        if (targetIdx !== -1) {
+          var target = logs[targetIdx];
+          target.body = bodyStr;
+          target.routine = combinedRoutine;
+          target.profMemo = profMemo;
+          target.sooyeonMemo = sooyeonMemo;
+          setStorage(LS_LOGS, JSON.stringify(logs));
+          var editedTime = target.time;
+          resetNightForm();
+          renderAll();
+          if (byId("nightStatus")) byId("nightStatus").textContent = editedTime + " — 하루 끝 기록 수정 완료";
+          return;
+        }
+        resetNightForm();
+      }
+
+      var nowDate = new Date();
+      var nowStr = nowDate.toLocaleString("ko-KR");
       var item = {
+        id: makeId(),
         type: "하루 끝",
         ts: nowDate.getTime(),
         time: nowStr,
@@ -1028,15 +1181,15 @@
         napTime: "",
         napDuration: null,
         safety: "",
-        routine: routineStr + (reviewStr ? " | 회고: " + reviewStr : ""),
+        routine: combinedRoutine,
         profMemo: profMemo,
         sooyeonMemo: sooyeonMemo,
         maxRisk: 0
       };
 
-      var logs = safeParse(getStorage(LS_LOGS), []);
       logs.unshift(item);
       setStorage(LS_LOGS, JSON.stringify(logs));
+      resetNightForm();
       renderAll();
 
       await pushToSheet({
@@ -1097,6 +1250,7 @@
           var napDurMatch = bStr.match(/낮잠\([^)]*?([\d.]+)\s*시간/);
 
           return {
+            id: makeId(),
             type: isNight ? "하루 끝" : "하루 중",
             ts: isNaN(dt.getTime()) ? Date.now() : dt.getTime(),
             time: isNaN(dt.getTime()) ? String(colTime || "") : dt.toLocaleString("ko-KR"),
@@ -1123,7 +1277,7 @@
     });
 
     function getFilteredLogs() {
-      var logs = safeParse(getStorage(LS_LOGS), []);
+      var logs = loadLogs();
       var now = new Date();
       if (currentFilter === "today") {
         var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
@@ -1288,10 +1442,17 @@
         var memos = [];
         if (l.profMemo) memos.push("교수님: " + escapeHtml(l.profMemo));
         if (l.sooyeonMemo) memos.push("수연쌤: " + escapeHtml(l.sooyeonMemo));
+        var nightActions = isNight
+          ? '<button type="button" class="tl-act-btn" data-action="edit" data-id="' + escapeHtml(l.id) + '">편집</button>' +
+            '<button type="button" class="tl-act-btn del" data-action="delete" data-id="' + escapeHtml(l.id) + '">삭제</button>'
+          : '';
         return '<div class="tl-item ' + (isNight ? 'is-night' : '') + '">' +
           '<div class="tl-head">' +
             '<span class="tl-time">' + escapeHtml(l.time) + '</span>' +
-            '<span class="tl-type ' + (isNight ? 'night' : '') + '">' + escapeHtml(l.type || "하루 중") + '</span>' +
+            '<div class="tl-actions">' +
+              nightActions +
+              '<span class="tl-type ' + (isNight ? 'night' : '') + '">' + escapeHtml(l.type || "하루 중") + '</span>' +
+            '</div>' +
           '</div>' +
           '<div>' +
             (l.cog && l.cog !== "특이사항 없음" ? '<span class="badge">인지·각성: ' + escapeHtml(l.cog) + '</span>' : '') +
@@ -1307,6 +1468,23 @@
       if (byId("logList")) {
         byId("logList").innerHTML = html || '<div style="color:var(--text-sub);font-size:13px;">선택한 기간에 기록이 없습니다.</div>';
       }
+    }
+
+    var logListEl = byId("logList");
+    if (logListEl) {
+      logListEl.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".tl-act-btn") : null;
+        if (!btn) return;
+        var action = btn.getAttribute("data-action");
+        var id = btn.getAttribute("data-id");
+        if (!id) return;
+        if (action === "delete") {
+          deleteNightLog(id);
+        } else if (action === "edit") {
+          var target = loadLogs().find(function (l) { return l.id === id; });
+          if (target) startEditNight(target);
+        }
+      });
     }
 
     loadMemos();
