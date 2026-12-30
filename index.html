@@ -142,14 +142,14 @@
         <!-- 낮잠 기록 (선택) -->
         <div class="nap-card">
           <div class="sec-label" style="margin-bottom:10px;"><span>💤 낮잠 기록 (선택)</span></div>
-          <div class="nap-grid">
-            <div>
+          <div class="nap-stack">
+            <div class="nap-field">
               <label class="nap-label" for="napTime">몇 시에 잤나요?</label>
               <input type="time" id="napTime" />
             </div>
-            <div>
+            <div class="nap-field">
               <label class="nap-label" for="napDuration">몇 시간 잤나요?</label>
-              <input type="number" id="napDuration" step="0.5" min="0" max="15" placeholder="예: 1.5" />
+              <input type="number" id="napDuration" step="0.5" min="0" max="15" placeholder="예: 1.5 (또는 아래 버튼 선택)" />
             </div>
           </div>
           <div class="chips" id="napDurChips" data-single="true">
