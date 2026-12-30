@@ -122,7 +122,7 @@
       box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22);
     }
 
-    /* 체감·기능 영향도 5단계 선택 버튼 */
+    /* 체감·기능 영향도 5단계 + 모르겠음 */
     .func-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
     .func-btn {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -168,7 +168,7 @@
     select:focus, textarea:focus, input:focus { border-color: var(--primary); }
     textarea { min-height: 88px; resize: vertical; }
 
-    /* 하루 끝 토글 카드 */
+    /* 하루 끝 토글 카드 (X -> O -> 모르겠음) */
     .routine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .toggle-card {
       border: 1px solid var(--border); background: var(--surface-alt);
@@ -179,6 +179,8 @@
     .toggle-card .t-state { font-size: 11px; font-weight: 700; color: var(--text-sub); }
     .toggle-card.done { background: var(--soft); border-color: var(--primary); }
     .toggle-card.done .t-state { color: var(--primary); }
+    .toggle-card.unknown { background: #f3f4f6; border-color: #cbd5e1; }
+    .toggle-card.unknown .t-state { color: #475569; }
 
     .primary-btn {
       width: 100%; padding: 14px; border: none; border-radius: 14px;
@@ -360,6 +362,7 @@
             <button type="button" class="chip">반추</button>
             <button type="button" class="chip">현실감 저하</button>
             <button type="button" class="chip">피주시감·존재감</button>
+            <button type="button" class="chip">모르겠음</button>
           </div>
         </div>
 
@@ -373,6 +376,7 @@
             <button type="button" class="chip">고조·들뜸</button>
             <button type="button" class="chip">혼재·급변</button>
             <button type="button" class="chip">무감각·공허</button>
+            <button type="button" class="chip">모르겠음</button>
           </div>
 
           <div class="sec-label" style="margin-top:14px;"><span>현재 일상 기능·버팀 정도 (1개 선택)</span></div>
@@ -412,6 +416,11 @@
               </div>
               <span class="func-sub">액팅아웃·위험 직전</span>
             </button>
+            <button type="button" class="func-btn" data-level="0" data-label="모르겠음">
+              <div class="func-left">
+                <span class="func-main">모르겠음</span>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -420,23 +429,24 @@
           <div class="chips" id="safetyChips">
             <button type="button" class="chip danger-chip">액팅아웃 충동/행동</button>
             <button type="button" class="chip danger-chip">자기파괴적 방관</button>
+            <button type="button" class="chip">모르겠음</button>
           </div>
           <div class="safety-grid">
             <div>
-              <label class="field-label" for="sFreq">자살사고 빈도 (0~5)</label>
-              <select id="sFreq"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <label class="field-label" for="sFreq">자살사고 빈도</label>
+              <select id="sFreq"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
             </div>
             <div>
-              <label class="field-label" for="sRisk">자살사고 위험도 (0~5)</label>
-              <select id="sRisk"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <label class="field-label" for="sRisk">자살사고 위험도</label>
+              <select id="sRisk"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
             </div>
             <div>
-              <label class="field-label" for="hFreq">자해사고 빈도 (0~5)</label>
-              <select id="hFreq"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <label class="field-label" for="hFreq">자해사고 빈도</label>
+              <select id="hFreq"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
             </div>
             <div>
-              <label class="field-label" for="hRisk">자해사고 위험도 (0~5)</label>
-              <select id="hRisk"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+              <label class="field-label" for="hRisk">자해사고 위험도</label>
+              <select id="hRisk"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
             </div>
           </div>
         </div>
@@ -458,21 +468,21 @@
         </div>
 
         <div class="sec">
-          <div class="sec-label"><span>일상관리 · 취침약 (눌러서 O/X 전환)</span></div>
+          <div class="sec-label"><span>일상관리 · 취침약 (눌러서 O / X / 모르겠음 전환)</span></div>
           <div class="routine-grid" id="routineToggles">
-            <button type="button" class="toggle-card" data-name="취침약">
+            <button type="button" class="toggle-card" data-name="취침약" data-state="X">
               <span class="t-name">💊 취침약 복용</span>
               <span class="t-state">미완료 (X)</span>
             </button>
-            <button type="button" class="toggle-card" data-name="씻기">
+            <button type="button" class="toggle-card" data-name="씻기" data-state="X">
               <span class="t-name">🚿 씻기 (세수·샤워)</span>
               <span class="t-state">미완료 (X)</span>
             </button>
-            <button type="button" class="toggle-card" data-name="외출">
+            <button type="button" class="toggle-card" data-name="외출" data-state="X">
               <span class="t-name">🚶 외출</span>
               <span class="t-state">미완료 (X)</span>
             </button>
-            <button type="button" class="toggle-card" data-name="식사">
+            <button type="button" class="toggle-card" data-name="식사" data-state="X">
               <span class="t-name">🍚 식사 챙김</span>
               <span class="t-state">미완료 (X)</span>
             </button>
@@ -487,6 +497,7 @@
             <button type="button" class="chip">수면 리듬 깨짐</button>
             <button type="button" class="chip">심한 피로</button>
             <button type="button" class="chip">신체 통증·두통</button>
+            <button type="button" class="chip">모르겠음</button>
           </div>
         </div>
 
@@ -500,13 +511,20 @@
       </section>
     </div>
 
-    <!-- 우측: 외래용 요약 (주간 필터 + 그래프 + 교수님/수연쌤 탭 + 타임라인) -->
+    <!-- 우측: 외래용 요약 -->
     <section class="card clinic-panel view-hidden" id="viewClinic">
       <div class="card-head">
         <h2 class="card-title">🩺 외래용 요약 · 추이 지표</h2>
         <span class="card-badge">진료/상담 공유용</span>
       </div>
 
-      <!-- 노션 주간 필터 -->
       <div class="filter-bar">
-        <button type="button" class="f-btn active"
+        <button type="button" class="f-btn active" data-range="7d">주간 필터 (최근 7일)</button>
+        <button type="button" class="f-btn" data-range="today">오늘만</button>
+        <button type="button" class="f-btn" data-range="all">전체 보관</button>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box"><span class="kpi-num" id="kpiTotal">0</span><span class="kpi-lbl">기간 내 기록</span></div>
+        <div class="kpi-box"><span class="kpi-num" id="kpiFuncAvg">-</span><span class="kpi-lbl">평균 기능부담</span></div>
+        <div class="kpi-box"><span class="kpi-num"
