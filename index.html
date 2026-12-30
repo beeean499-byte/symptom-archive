@@ -169,7 +169,8 @@
       border-radius: 14px; padding: 14px; margin-bottom: 18px;
     }
     .safety-title { font-size: 13px; font-weight: 800; color: var(--danger); margin-bottom: 10px; }
-    .safety-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+    .safety-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+    .safety-row { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 8px; }
     .field-label { display: block; font-size: 11px; font-weight: 700; color: #7f1d1d; margin-bottom: 4px; }
 
     select, textarea, input[type="text"], input[type="password"], input[type="time"], input[type="number"] {
@@ -180,7 +181,7 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 11px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-family: inherit;
       background: var(--surface);
       color: var(--text);
@@ -340,7 +341,7 @@
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-icon">💜</div>
+      <div class="brand-icon">💊</div>
       <div>
         <div class="brand-title">증상일지 아카이브</div>
         <div class="brand-clock" id="nowClock"></div>
@@ -440,28 +441,64 @@
         </div>
 
         <div class="safety-card">
-          <div class="safety-title">안전 관련 (자살·자해사고 및 충동)</div>
+          <div class="safety-title">안전 관련 (자살·자해사고 빈도 및 실행가능성)</div>
           <div class="chips" id="safetyChips">
             <button type="button" class="chip danger-chip">액팅아웃 충동/행동</button>
             <button type="button" class="chip danger-chip">자기파괴적 방관</button>
             <button type="button" class="chip">모르겠음</button>
           </div>
           <div class="safety-grid">
-            <div>
-              <label class="field-label" for="sFreq">자살사고 빈도</label>
-              <select id="sFreq"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
+            <div class="safety-row">
+              <div>
+                <label class="field-label" for="sFreq">자살사고 빈도</label>
+                <select id="sFreq">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="-1">모르겠음</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="sRisk">자살사고 위험도 (실행가능성)</label>
+                <select id="sRisk">
+                  <option value="0">없음 (실행 의도 없음)</option>
+                  <option value="1">낮음 (스쳐가는 생각만)</option>
+                  <option value="2">경계 (막연한 충동, 실행 어려움)</option>
+                  <option value="3">주의 (구체적 방법·충동 있음)</option>
+                  <option value="4">높음 (실행 가능성 높음·계획)</option>
+                  <option value="5">매우 높음 (즉각 실행 직전·위기)</option>
+                  <option value="-1">모르겠음</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="field-label" for="sRisk">자살사고 위험도</label>
-              <select id="sRisk"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
-            </div>
-            <div>
-              <label class="field-label" for="hFreq">자해사고 빈도</label>
-              <select id="hFreq"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
-            </div>
-            <div>
-              <label class="field-label" for="hRisk">자해사고 위험도</label>
-              <select id="hRisk"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="-1">모르겠음</option></select>
+            <div class="safety-row">
+              <div>
+                <label class="field-label" for="hFreq">자해사고 빈도</label>
+                <select id="hFreq">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="-1">모르겠음</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="hRisk">자해사고 위험도 (실행가능성)</label>
+                <select id="hRisk">
+                  <option value="0">없음 (실행 의도 없음)</option>
+                  <option value="1">낮음 (스쳐가는 생각만)</option>
+                  <option value="2">경계 (막연한 충동, 실행 어려움)</option>
+                  <option value="3">주의 (구체적 방법·충동 있음)</option>
+                  <option value="4">높음 (실행 가능성 높음·계획)</option>
+                  <option value="5">매우 높음 (즉각 실행 직전·위기)</option>
+                  <option value="-1">모르겠음</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -884,6 +921,12 @@
       return Number(val) < 0 ? "모르겠음" : String(val);
     }
 
+    function getSelectLabel(id) {
+      var el = byId(id);
+      if (!el || el.selectedIndex < 0) return "없음";
+      return el.options[el.selectedIndex].textContent.trim();
+    }
+
     onClick("btnSaveSnap", async function () {
       var nowDate = new Date();
       var nowStr = nowDate.toLocaleString("ko-KR");
@@ -899,10 +942,12 @@
       var sr = Number(byId("sRisk") ? byId("sRisk").value : 0);
       var hf = Number(byId("hFreq") ? byId("hFreq").value : 0);
       var hr = Number(byId("hRisk") ? byId("hRisk").value : 0);
+      var srLabel = getSelectLabel("sRisk");
+      var hrLabel = getSelectLabel("hRisk");
       var maxRisk = Math.max(sf, sr, hf, hr, 0);
       var safety = (safetyTags ? safetyTags + " · " : "") +
-        "자살사고(빈도" + formatScore(sf) + "/위험" + formatScore(sr) + "), " +
-        "자해사고(빈도" + formatScore(hf) + "/위험" + formatScore(hr) + ")";
+        "자살사고(빈도 " + formatScore(sf) + " / 위험: " + srLabel + "), " +
+        "자해사고(빈도 " + formatScore(hf) + " / 위험: " + hrLabel + ")";
 
       var napTime = byId("napTime") ? byId("napTime").value : "";
       var napDurRaw = byId("napDuration") ? byId("napDuration").value.trim() : "";
@@ -1005,6 +1050,17 @@
       }, byId("nightStatus"), nowStr);
     });
 
+    function parseMaxRiskFromText(safetyStr) {
+      var nums = safetyStr.match(/\d/g) || [];
+      var maxN = nums.length ? Math.max.apply(null, nums.map(Number)) : 0;
+      if (safetyStr.indexOf("매우 높음") !== -1) maxN = Math.max(maxN, 5);
+      else if (safetyStr.indexOf("높음") !== -1) maxN = Math.max(maxN, 4);
+      else if (safetyStr.indexOf("주의") !== -1) maxN = Math.max(maxN, 3);
+      else if (safetyStr.indexOf("경계") !== -1) maxN = Math.max(maxN, 2);
+      else if (safetyStr.indexOf("낮음") !== -1) maxN = Math.max(maxN, 1);
+      return maxN;
+    }
+
     onClick("btnSync", async function () {
       var cfg = safeParse(getStorage(LS_CFG), {});
       var st = byId("snapStatus");
@@ -1037,8 +1093,7 @@
           var sooStr = String(colSoo || "");
           var isNight = cStr.indexOf("하루 끝") !== -1;
           var fMatch = mStr.match(funcRe) || mStr.match(/강도\s*(\d)/);
-          var sNums = safetyStr.match(/\d/g) || [];
-          var maxR = sNums.length ? Math.max.apply(null, sNums.map(Number)) : 0;
+          var maxR = parseMaxRiskFromText(safetyStr);
           var napDurMatch = bStr.match(/낮잠\([^)]*?([\d.]+)\s*시간/);
 
           return {
