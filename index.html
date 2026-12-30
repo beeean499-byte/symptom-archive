@@ -1680,14 +1680,14 @@
         var rows = await res.json();
         var funcRe = new RegExp("[([](\\d)단계:\\s*([^)\\]]+)[)\\]]");
         var parsed = rows.slice(1).reverse().map(function (r) {
-          var colTime = r.at(0);
-          var colCog = r.at(1);
-          var colMood = r.at(2);
-          var colBody = r.at(3);
-          var colSafety = r.at(4);
-          var colRoutine = r.at(5);
-          var colProf = r.at(6);
-          var colSoo = r.at(7);
+          var colTime = r[0];
+          var colCog = r[1];
+          var colMood = r[2];
+          var colBody = r[3];
+          var colSafety = r[4];
+          var colRoutine = r[5];
+          var colProf = r[6];
+          var colSoo = r[7];
 
           var dt = new Date(colTime);
           var cStr = String(colCog || "");
@@ -1772,7 +1772,7 @@
       }
 
       var yLabels = { 5: "5", 4: "4", 3: "3", 2: "2", 1: "1", 0: "0" };
-      var levels = Array.of(5, 4, 3, 2, 1, 0);
+      var levels = [5, 4, 3, 2, 1, 0];
       var grid = "";
       levels.forEach(function (v) {
         var gy = getY(v).toFixed(1);
@@ -1833,7 +1833,7 @@
     function renderCogBars(logs) {
       var box = byId("cogBarBox");
       if (!box) return;
-      var items = Array.of("멍함", "집중력 저하", "과사고", "반추", "현실감 저하", "피주시감·존재감");
+      var items = ["멍함", "집중력 저하", "과사고", "반추", "현실감 저하", "피주시감·존재감"];
       var counts = {};
       items.forEach(function (k) { counts[k] = 0; });
       logs.forEach(function (l) {
@@ -1841,7 +1841,7 @@
           if (Object.prototype.hasOwnProperty.call(counts, t)) counts[t] += 1;
         });
       });
-      var maxVal = Math.max.apply(null, Array.of(1).concat(Object.values(counts)));
+      var maxVal = Math.max.apply(null, [1].concat(Object.values(counts)));
       box.innerHTML = items.map(function (name) {
         var c = counts[name];
         var pct = Math.round((c / maxVal) * 100);
@@ -1871,7 +1871,7 @@
         else buckets.night.count += 1;
       });
       var list = Object.values(buckets);
-      var maxC = Math.max.apply(null, Array.of(1).concat(list.map(function (b) { return b.count; })));
+      var maxC = Math.max.apply(null, [1].concat(list.map(function (b) { return b.count; })));
       box.innerHTML = list.map(function (b) {
         var barH = Math.max(4, Math.round((b.count / maxC) * 44));
         return '<div class="tod-col">' +
