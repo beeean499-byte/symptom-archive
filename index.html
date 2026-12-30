@@ -25,6 +25,8 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    button { touch-action: manipulation; cursor: pointer; }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -52,7 +54,7 @@
       font-size: 18px; box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);
     }
     .brand-title { font-size: 16px; font-weight: 800; color: var(--primary-dark); letter-spacing: -0.3px; }
-    .brand-clock { font-size: 11px; color: var(--text-sub); font-weight: 500; }
+    .brand-clock { font-size: 11px; color: var(--text-sub); font-weight: 500; min-height: 16px; }
 
     .header-actions { display: flex; gap: 6px; }
     .icon-btn {
@@ -1243,7 +1245,7 @@
         setAnxietyLevel(logItem.anxietyLevel != null ? logItem.anxietyLevel : -1);
       } else {
         var anxMatch = rawMood.match(/불안\s*(\d)단계\\(/);
-        if (anxMatch) setAnxietyLevel(Number(anxMatch.at(1)));
+        if (anxMatch) setAnxietyLevel(Number(anxMatch[1]));
         else if (rawMood.indexOf("불안: 모르겠음") !== -1) setAnxietyLevel(-1);
         else setAnxietyLevel(0);
       }
@@ -1252,7 +1254,7 @@
         setStressLevel(logItem.stressLevel != null ? logItem.stressLevel : -1);
       } else {
         var stressMatch = rawMood.match(/스트레스\s*(\d)단계\(/);
-        if (stressMatch) setStressLevel(Number(stressMatch.at(1)));
+        if (stressMatch) setStressLevel(Number(stressMatch[1]));
         else if (rawMood.indexOf("스트레스: 모르겠음") !== -1) setStressLevel(-1);
         else setStressLevel(0);
       }
@@ -1261,13 +1263,13 @@
         setFatigueLevel(logItem.fatigueLevel != null ? logItem.fatigueLevel : -1);
       } else {
         var fatMatch = rawMood.match(/피로도\s*(\d)단계\(/);
-        if (fatMatch) setFatigueLevel(Number(fatMatch.at(1)));
+        if (fatMatch) setFatigueLevel(Number(fatMatch[1]));
         else if (rawMood.indexOf("피로도: 모르겠음") !== -1) setFatigueLevel(-1);
         else setFatigueLevel(0);
       }
 
       var safetyStr = String(logItem.safety || "");
-      var safetyPrefix = (safetyStr.split("자살사고(").at(0) || "").replace(/·\s*$/, "");
+      var safetyPrefix = (safetyStr.split("자살사고(")[0] || "").replace(/·\s*$/, "");
       var safetySet = {};
       safetyPrefix.split(",").forEach(function (s) {
         var t = s.trim();
@@ -1279,10 +1281,10 @@
 
       var sMatch = safetyStr.match(/자살사고\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+?)\\),\s*자해사고\\(빈도\s*(모르겠음|\d+)\s*\/\s*위험:\s*(.+)\\)$/);
       if (sMatch) {
-        if (byId("sFreq")) byId("sFreq").value = sMatch.at(1) === "모르겠음" ? "-1" : sMatch.at(1);
-        setSelectByLabel("sRisk", sMatch.at(2));
-        if (byId("hFreq")) byId("hFreq").value = sMatch.at(3) === "모르겠음" ? "-1" : sMatch.at(3);
-        setSelectByLabel("hRisk", sMatch.at(4));
+        if (byId("sFreq")) byId("sFreq").value = sMatch[1] === "모르겠음" ? "-1" : sMatch[1];
+        setSelectByLabel("sRisk", sMatch[2]);
+        if (byId("hFreq")) byId("hFreq").value = sMatch[3] === "모르겠음" ? "-1" : sMatch[3];
+        setSelectByLabel("hRisk", sMatch[4]);
       } else {
         if (byId("sFreq")) byId("sFreq").value = "0";
         if (byId("sRisk")) byId("sRisk").value = "0";
@@ -1294,12 +1296,12 @@
       var napTimeVal = logItem.napTime || "";
       if (!napTimeVal) {
         var ntMatch = bodyStr.match(/(\d{2}:\d{2})\s*취침/);
-        if (ntMatch) napTimeVal = ntMatch.at(1);
+        if (ntMatch) napTimeVal = ntMatch[1];
       }
       var napDurVal = logItem.napDuration != null ? String(logItem.napDuration) : "";
       if (!napDurVal) {
         var ndMatch = bodyStr.match(/([\d.]+)\s*시간/);
-        if (ndMatch) napDurVal = ndMatch.at(1);
+        if (ndMatch) napDurVal = ndMatch[1];
       }
       if (byId("napTime")) byId("napTime").value = napTimeVal;
       if (byId("napDuration")) byId("napDuration").value = napDurVal;
@@ -1353,7 +1355,7 @@
       routinePart.split(",").forEach(function (chunk) {
         var trimmed = chunk.trim();
         var m = trimmed.match(/^(.+?)\s+(O|X|모르겠음)$/);
-        if (m) stateMap[m.at(1).trim()] = m.at(2);
+        if (m) stateMap[m[1].trim()] = m[2];
       });
 
       document.querySelectorAll("#routineToggles .toggle-card").forEach(function (card) {
@@ -1678,16 +1680,16 @@
       try {
         var res = await fetch(cfg.url + "?key=" + encodeURIComponent(cfg.key));
         var rows = await res.json();
-        var funcRe = /[([](\d)단계:\s*([^)\]]+)[)\]]/;
+        var funcRe = /[(\\[](\d)단계:\s*([^)\\]]+)[)\]]/;
         var parsed = rows.slice(1).reverse().map(function (r) {
-          var colTime = r.at(0);
-          var colCog = r.at(1);
-          var colMood = r.at(2);
-          var colBody = r.at(3);
-          var colSafety = r.at(4);
-          var colRoutine = r.at(5);
-          var colProf = r.at(6);
-          var colSoo = r.at(7);
+          var colTime = r[0];
+          var colCog = r[1];
+          var colMood = r[2];
+          var colBody = r[3];
+          var colSafety = r[4];
+          var colRoutine = r[5];
+          var colProf = r[6];
+          var colSoo = r[7];
 
           var dt = new Date(colTime);
           var cStr = String(colCog || "");
@@ -1712,17 +1714,17 @@
             time: isNaN(dt.getTime()) ? String(colTime || "") : dt.toLocaleString("ko-KR"),
             cog: cStr.replace("[하루 중] ", "").replace("[하루 끝 회고]", ""),
             mood: mStr,
-            funcLevel: fMatch ? Number(fMatch.at(1)) : null,
-            funcLabel: fMatch && fMatch.at(2) ? fMatch.at(2) : "",
-            anxietyLevel: aMatch ? Number(aMatch.at(1)) : null,
-            anxietyLabel: aMatch && aMatch.at(2) ? aMatch.at(2) : "",
-            stressLevel: sMatch ? Number(sMatch.at(1)) : null,
-            stressLabel: sMatch && sMatch.at(2) ? sMatch.at(2) : "",
-            fatigueLevel: ftMatch ? Number(ftMatch.at(1)) : null,
-            fatigueLabel: ftMatch && ftMatch.at(2) ? ftMatch.at(2) : "",
+            funcLevel: fMatch ? Number(fMatch[1]) : null,
+            funcLabel: fMatch && fMatch[2] ? fMatch[2] : "",
+            anxietyLevel: aMatch ? Number(aMatch[1]) : null,
+            anxietyLabel: aMatch && aMatch[2] ? aMatch[2] : "",
+            stressLevel: sMatch ? Number(sMatch[1]) : null,
+            stressLabel: sMatch && sMatch[2] ? sMatch[2] : "",
+            fatigueLevel: ftMatch ? Number(ftMatch[1]) : null,
+            fatigueLabel: ftMatch && ftMatch[2] ? ftMatch[2] : "",
             body: bStr,
             napTime: "",
-            napDuration: napDurMatch ? Number(napDurMatch.at(1)) : null,
+            napDuration: napDurMatch ? Number(napDurMatch[1]) : null,
             safety: safetyStr,
             routine: routineStr,
             profMemo: profStr,
@@ -1772,7 +1774,7 @@
       }
 
       var yLabels = { 5: "5", 4: "4", 3: "3", 2: "2", 1: "1", 0: "0" };
-      var levels = Array.of(5, 4, 3, 2, 1, 0);
+      var levels = [5, 4, 3, 2, 1, 0];
       var grid = "";
       levels.forEach(function (v) {
         var gy = getY(v).toFixed(1);
@@ -1841,7 +1843,7 @@
           if (Object.prototype.hasOwnProperty.call(counts, t)) counts[t] += 1;
         });
       });
-      var maxVal = Math.max.apply(null, Array.of(1).concat(Object.values(counts)));
+      var maxVal = Math.max.apply(null, [1].concat(Object.values(counts)));
       box.innerHTML = items.map(function (name) {
         var c = counts[name];
         var pct = Math.round((c / maxVal) * 100);
@@ -1871,7 +1873,7 @@
         else buckets.night.count += 1;
       });
       var list = Object.values(buckets);
-      var maxC = Math.max.apply(null, Array.of(1).concat(list.map(function (b) { return b.count; })));
+      var maxC = Math.max.apply(null, [1].concat(list.map(function (b) { return b.count; })));
       box.innerHTML = list.map(function (b) {
         var barH = Math.max(4, Math.round((b.count / maxC) * 44));
         return '<div class="tod-col">' +
@@ -1921,7 +1923,7 @@
       var napDurations = napLogs.map(function (l) {
         if (l.napDuration != null && !isNaN(l.napDuration)) return Number(l.napDuration);
         var m = String(l.body || "").match(/([\d.]+)\s*시간/);
-        return m ? Number(m.at(1)) : null;
+        return m ? Number(m[1]) : null;
       }).filter(function (v) { return v !== null && v > 0; });
 
       var kpiNapEl = byId("kpiNap");
