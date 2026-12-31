@@ -62,6 +62,10 @@
     .kpi{background:var(--alt);border:1px solid var(--bd);border-radius:12px;padding:9px 5px;text-align:center}
     .kn{font-size:13.5px;font-weight:800;color:var(--pd);display:block}.kl{font-size:10.5px;color:var(--sub);font-weight:600}
     .cbox{background:var(--alt);border:1px solid var(--bd);border-radius:12px;padding:11px;margin-bottom:12px}
+    .tgrid{display:grid;grid-template-columns:1fr;gap:10px}
+    @media(min-width:600px){.tgrid{grid-template-columns:1fr 1fr}}
+    .tcard-g{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 10px}
+    .tcard-gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11.5px;font-weight:800}
     .brow{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
     .bname{width:100px;flex-shrink:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .btrk{flex:1;height:9px;background:var(--soft);border-radius:99px;overflow:hidden}
@@ -215,7 +219,7 @@
         <button type="button" class="fb" data-r="all">전체 보관</button>
       </div>
       <div class="kpis" id="kpiBox"></div>
-      <div class="cbox"><span class="lbl">📈 최근 12건 추이 (기능 · 불안 · 스트레스 · 피로 · 안전)</span><div id="trendBox"></div></div>
+      <div class="cbox"><span class="lbl">📈 지표별 최근 12건 추이 (개별 그래프)</span><div id="trendBox"></div></div>
       <div class="cbox"><span class="lbl">🧠 인지·각성 발생 빈도</span><div id="cogBox"></div></div>
       <div class="cbox"><span class="lbl">🕒 시간대별 분포</span><div class="tod" id="todBox"></div></div>
       <div class="fbar" style="margin-bottom:8px">
@@ -408,6 +412,42 @@
     return f.length?(f.reduce(function(a,b){return a+Number(b[key]);},0)/f.length).toFixed(1)+(unit||"단계"):"-";
   }
 
+  function cogCount(l){
+    var raw=String(l.cog||"").trim();
+    if(!raw||raw==="특이사항 없음"||raw==="모르겠음")return 0;
+    return raw.split(",").map(function(s){return s.trim();}).filter(function(s){return s&&s!=="모르겠음"&&s!=="특이사항 없음";}).length;
+  }
+
+  function buildMiniChart(snaps, title, color, unit, maxY, getter){
+    var vals=snaps.map(getter).filter(function(v){return v!==null&&v!==undefined;});
+    var latest=vals.length?vals[vals.length-1]+unit:"-";
+    var w=280,h=92,pL=28,pR=10,pY=12,pw=w-pL-pR,ph=h-pY*2,sx=snaps.length>1?pw/(snaps.length-1):0;
+    var gy=function(v){return pY+ph-(Math.max(0,Math.min(maxY,v))/maxY)*ph;};
+    var grid="", pts=[], dots="", xl="";
+    [0, Math.round(maxY/2), maxY].forEach(function(v){
+      var y=gy(v).toFixed(1);
+      grid+='<line x1="'+pL+'" y1="'+y+'" x2="'+(w-pR)+'" y2="'+y+'" stroke="#ede9fe" stroke-dasharray="2 2"/>';
+      grid+='<text x="2" y="'+(Number(y)+3)+'" font-size="8" fill="#645c84">'+v+'</text>';
+    });
+    snaps.forEach(function(s,i){
+      var val=getter(s);
+      var x=snaps.length>1?pL+i*sx:pL+pw/2;
+      if(val!==null&&val!==undefined){
+        var y=gy(val);
+        pts.push(x.toFixed(1)+","+y.toFixed(1));
+        dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.8" fill="'+color+'" stroke="#fff" stroke-width="1"/>';
+      }
+      if(i===0||i===snaps.length-1){
+        var d=new Date(s.ts||Date.now());
+        var lb=(d.getMonth()+1)+"/"+d.getDate();
+        xl+='<text x="'+x.toFixed(1)+'" y="'+(h-1)+'" font-size="7.5" fill="#645c84" text-anchor="'+(i===0?"start":"end")+'">'+lb+'</text>';
+      }
+    });
+    var poly=pts.length>1?'<polyline fill="none" stroke="'+color+'" stroke-width="2" points="'+pts.join(" ")+'"/>':"";
+    return '<div class="tcard-g"><div class="tcard-gh"><span style="color:'+color+'">'+title+'</span><span>최근 '+latest+'</span></div>'+
+      '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block">'+grid+poly+dots+xl+'</svg></div>';
+  }
+
   function renderAll(){
     var list=filteredLogs();
     var nightL=list.filter(function(l){return l.type==="하루 끝";});
@@ -427,20 +467,18 @@
     }).join("");
 
     var snaps=list.filter(function(l){return l.type!=="하루 끝";}).slice(0,12).reverse();
-    if(!snaps.length){$("trendBox").innerHTML='<div style="font-size:12px;color:var(--sub);text-align:center;padding:10px">하루 중 기록이 쌓이면 추이가 표시됩니다.</div>';}
-    else{
-      var w=320,h=110,pL=32,pR=10,pY=12,pw=w-pL-pR,ph=h-pY*2,sx=snaps.length>1?pw/(snaps.length-1):0;
-      var gy=function(v){return pY+ph-(Math.max(0,Math.min(5,v))/5)*ph;};
-      var lines="",pts={f:[],a:[],s:[],t:[],r:[]},cols={f:"#7c3aed",a:"#d97706",s:"#0d9488",t:"#2563eb",r:"#dc2626"};
-      [5,4,3,2,1,0].forEach(function(v){var y=gy(v).toFixed(1);lines+='<line x1="'+pL+'" y1="'+y+'" x2="'+(w-pR)+'" y2="'+y+'" stroke="#e4dcfb" stroke-dasharray="3 3"/><text x="4" y="'+(Number(y)+3)+'" font-size="8" fill="#645c84">'+v+'단계</text>';});
-      snaps.forEach(function(s,i){
-        var x=(snaps.length>1?pL+i*sx:pL+pw/2).toFixed(1);
-        pts.f.push(x+","+gy(s.funcLevel||1).toFixed(1)); pts.a.push(x+","+gy(s.anxietyLevel||0).toFixed(1));
-        pts.s.push(x+","+gy(s.stressLevel||0).toFixed(1)); pts.t.push(x+","+gy(s.fatigueLevel||0).toFixed(1));
-        pts.r.push(x+","+gy(s.maxRisk||0).toFixed(1));
-      });
-      var poly=Object.keys(pts).map(function(k){return snaps.length>1?'<polyline fill="none" stroke="'+cols[k]+'" stroke-width="1.8" points="'+pts[k].join(" ")+'"/>':"";}).join("");
-      $("trendBox").innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block">'+lines+poly+'</svg>';
+    if(!snaps.length){
+      $("trendBox").innerHTML='<div style="font-size:12px;color:var(--sub);text-align:center;padding:10px">하루 중 기록이 쌓이면 지표별 추이 그래프가 표시됩니다.</div>';
+    }else{
+      var charts=[
+        buildMiniChart(snaps,"🧠 인지·각성 (증상 수)","#6d28d9","개",6,function(s){return cogCount(s);}),
+        buildMiniChart(snaps,"⚡ 일상 기능 부담","#7c3aed","단계",5,function(s){return s.funcLevel!=null?s.funcLevel:null;}),
+        buildMiniChart(snaps,"😟 불안 정도","#d97706","단계",5,function(s){return s.anxietyLevel!=null?s.anxietyLevel:null;}),
+        buildMiniChart(snaps,"😣 스트레스 정도","#0d9488","단계",5,function(s){return s.stressLevel!=null?s.stressLevel:null;}),
+        buildMiniChart(snaps,"🔋 피로도","#2563eb","단계",5,function(s){return s.fatigueLevel!=null?s.fatigueLevel:null;}),
+        buildMiniChart(snaps,"🚨 안전·위험도","#dc2626","단계",5,function(s){return s.maxRisk!=null?s.maxRisk:0;})
+      ];
+      $("trendBox").innerHTML='<div class="tgrid">'+charts.join("")+'</div>';
     }
 
     var cItems=["멍함","집중력 저하","과사고","반추","현실감 저하","피주시감·존재감"];
