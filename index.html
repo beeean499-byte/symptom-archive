@@ -39,10 +39,13 @@
     .fbtn.active[data-lv="4"],.fbtn.active[data-lv="5"]{background:var(--rb);border-color:var(--red)}
     .fbtn.active[data-lv="4"] .fn,.fbtn.active[data-lv="5"] .fn{background:var(--red);color:#fff}
     .scard{background:var(--rb);border:1px solid var(--r);border-radius:13px;padding:12px;margin-bottom:15px}
-    .srow{display:grid;grid-template-columns:.9fr 1.4fr;gap:8px;margin-top:8px}
-    .nap{background:var(--alt);border:1px solid var(--bd);border-radius:13px;padding:12px;margin-bottom:15px}
-    .nap2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
-    select,textarea,input{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;color:var(--tx)}
+    .srow{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:8px;margin-top:8px}
+    .nap,.sbox{background:var(--alt);border:1px solid var(--bd);border-radius:13px;padding:12px;margin-bottom:15px}
+    .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:9px}
+    .g2>div,.srow>div{min-width:0}
+    @media(max-width:420px){.g2{grid-template-columns:1fr}}
+    select,textarea,input{width:100%;max-width:100%;min-width:0;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;color:var(--tx)}
+    input[type="time"]{-webkit-appearance:none;appearance:none;min-height:38px}
     textarea{min-height:80px;resize:vertical}
     .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
     .tcard{border:1px solid var(--bd);background:var(--alt);border-radius:12px;padding:11px;text-align:left;display:flex;flex-direction:column;gap:3px}
@@ -76,6 +79,7 @@
     .nitem{flex:1;border:none;background:transparent;color:var(--sub);padding:7px;border-radius:10px;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
     .nitem.active{background:var(--soft);color:var(--pd)}
     .hide{display:none}
+    .sinfo{font-size:11.5px;font-weight:700;color:var(--pd);background:var(--soft);padding:6px 9px;border-radius:8px;margin-top:4px}
     .modal{display:none;position:fixed;inset:0;z-index:60;background:rgba(30,27,75,.45);align-items:center;justify-content:center;padding:16px}
     .modal.open{display:flex}.mbox{width:100%;max-width:400px;background:#fff;border-radius:16px;padding:18px;border:1px solid var(--bd)}
   </style>
@@ -145,9 +149,9 @@
 
         <div class="nap">
           <span class="lbl">💤 낮잠 기록 (선택)</span>
-          <div class="nap2">
+          <div class="g2">
             <div><label class="lbl" for="napTime">취침 시각</label><input type="time" id="napTime" /></div>
-            <div><label class="lbl" for="napDur">시간(h)</label><input type="number" id="napDur" step="0.5" min="0" max="15" placeholder="예: 1.5" /></div>
+            <div><label class="lbl" for="napDur">낮잠 시간(h)</label><input type="number" id="napDur" step="0.5" min="0" max="15" placeholder="예: 1.5" /></div>
           </div>
           <div class="chips" id="napChips" data-single="true">
             <button type="button" class="chip" data-nap="0.5">0.5시간</button><button type="button" class="chip" data-nap="1">1시간</button>
@@ -172,6 +176,24 @@
             <button type="button" class="tcard" data-name="식사" data-state="X"><span class="tn">🍚 식사 챙김</span><span class="ts">미완료 (X)</span></button>
           </div>
         </div>
+
+        <div class="sbox">
+          <span class="lbl">🛏 수면 목표 vs 실제 수면 기록</span>
+          <div class="g2">
+            <div><label class="lbl" for="gBed">목표 취침 시각</label><input type="time" id="gBed" /></div>
+            <div><label class="lbl" for="gWake">목표 기상 시각</label><input type="time" id="gWake" /></div>
+          </div>
+          <div style="margin-bottom:10px">
+            <label class="lbl" for="gHours">목표 수면시간 (h)</label>
+            <input type="number" id="gHours" step="0.5" min="0" max="24" placeholder="시각 입력 시 자동 계산 (예: 7.5)" />
+          </div>
+          <div class="g2">
+            <div><label class="lbl" for="rBed">실제 잠든 시각</label><input type="time" id="rBed" /></div>
+            <div><label class="lbl" for="rWake">실제 일어난 시각</label><input type="time" id="rWake" /></div>
+          </div>
+          <div class="sinfo" id="sleepSummary">실제 수면시간: 시각을 입력하면 자동 계산됩니다</div>
+        </div>
+
         <div class="sec"><span class="lbl">신체·수면</span>
           <div class="chips" id="bodyChips">
             <button type="button" class="chip">수면 부족</button><button type="button" class="chip">과다 수면</button>
@@ -232,7 +254,7 @@
 <script>
 (function(){
   "use strict";
-  var LS_LOGS="symptom_logs_v5", LS_CFG="symptom_sheet_cfg_v5", LS_MEMO="symptom_memos_v5";
+  var LS_LOGS="symptom_logs_v5", LS_CFG="symptom_sheet_cfg_v5", LS_MEMO="symptom_memos_v5", LS_GOAL="symptom_sleep_goal_v1";
   var filter="7d", editSnapId=null, editNightId=null, mem={};
   var scores={func:1, anxiety:0, stress:0, fatigue:0};
   var labels={func:"일상 유지 가능", anxiety:"불안 없음", stress:"스트레스 없음", fatigue:"피로 없음"};
@@ -271,12 +293,40 @@
     return arr;
   }
 
+  function diffHours(t1,t2){
+    if(!t1||!t2)return null;
+    var a=t1.split(":"), b=t2.split(":");
+    if(a.length<2||b.length<2)return null;
+    var m1=Number(a[0])*60+Number(a[1]), m2=Number(b[0])*60+Number(b[1]);
+    var diff=m2-m1;
+    if(diff<=0)diff+=1440;
+    return Math.round((diff/60)*10)/10;
+  }
+
+  function updateSleepCalc(){
+    var rDur=diffHours($("rBed").value,$("rWake").value);
+    var gH=$("gHours").value;
+    if(rDur!==null){
+      var gap=gH!==""&&!isNaN(Number(gH))?" (목표 대비 "+(rDur-Number(gH)>=0?"+":"")+(rDur-Number(gH)).toFixed(1)+"h)":"";
+      $("sleepSummary").textContent="실제 수면시간: 약 "+rDur+"시간"+gap;
+    }else{
+      $("sleepSummary").textContent="실제 수면시간: 시각을 입력하면 자동 계산됩니다";
+    }
+  }
+
+  function loadSleepGoal(){
+    var g=parse(getS(LS_GOAL),{});
+    $("gBed").value=g.gBed||"";
+    $("gWake").value=g.gWake||"";
+    $("gHours").value=g.gHours||"";
+  }
+
   function buildUI(){
     var scHtml="";
     SCALES.forEach(function(sc){
       scHtml+='<div class="sec"><span class="lbl">'+sc.title+'</span><div class="flist" data-k="'+sc.k+'">';
       sc.items.forEach(function(it){
-        var lv=it.slice(0,1).shift(), lb=it.slice(1,2).shift(), sub=it.slice(2,3).shift();
+        var lv=it[0], lb=it[1], sub=it[2];
         var act=(lv===scores[sc.k])?" active":"";
         var num=(lv>=0&&(sc.k!=="func"||lv>0))?'<span class="fn">'+lv+'</span>':"";
         scHtml+='<button type="button" class="fbtn'+act+'" data-lv="'+lv+'" data-lb="'+lb+'"><span class="fl">'+num+'<span>'+lb+'</span></span><span class="fs">'+sub+'</span></button>';
@@ -284,13 +334,8 @@
       scHtml+="</div></div>";
     });
     $("scaleContainer").innerHTML=scHtml;
-
-    ["sFreq","hFreq"].forEach(function(id){
-      $(id).innerHTML=FREQ_OPTS.map(function(o){return '<option value="'+o.slice(0,1).shift()+'">'+o.slice(1,2).shift()+'</option>';}).join("");
-    });
-    ["sRisk","hRisk"].forEach(function(id){
-      $(id).innerHTML=RISK_OPTS.map(function(o){return '<option value="'+o.slice(0,1).shift()+'">'+o.slice(1,2).shift()+'</option>';}).join("");
-    });
+    ["sFreq","hFreq"].forEach(function(id){$(id).innerHTML=FREQ_OPTS.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("");});
+    ["sRisk","hRisk"].forEach(function(id){$(id).innerHTML=RISK_OPTS.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>';}).join("");});
   }
 
   function setScale(k,lv){
@@ -324,9 +369,7 @@
     $("mClinic").classList.toggle("active",v==="clinic");
   }
 
-  function chipsVal(id){
-    return Array.from(document.querySelectorAll("#"+id+" .chip.active")).map(function(c){return c.textContent.trim();});
-  }
+  function chipsVal(id){return Array.from(document.querySelectorAll("#"+id+" .chip.active")).map(function(c){return c.textContent.trim();});}
   function setChips(id,arr){
     var map={}; (arr||[]).forEach(function(x){map[x]=true;});
     document.querySelectorAll("#"+id+" .chip").forEach(function(c){c.classList.toggle("active",!!map[c.textContent.trim()]);});
@@ -345,6 +388,8 @@
     editNightId=null;
     document.querySelectorAll("#rToggles .tcard").forEach(function(c){setToggle(c,"X");});
     setChips("bodyChips",[]);$("nightReview").value="";
+    $("rBed").value="";$("rWake").value="";
+    loadSleepGoal();updateSleepCalc();
     $("nEditBar").style.display="none";$("btnSaveNight").textContent="오늘 하루 끝 회고 저장";
   }
 
@@ -358,9 +403,9 @@
     return arr;
   }
 
-  function avgStr(arr,key,minV){
+  function avgStr(arr,key,minV,unit){
     var f=arr.filter(function(l){return l[key]!=null&&l[key]>=minV;});
-    return f.length?(f.reduce(function(a,b){return a+b[key];},0)/f.length).toFixed(1)+"단계":"-";
+    return f.length?(f.reduce(function(a,b){return a+Number(b[key]);},0)/f.length).toFixed(1)+(unit||"단계"):"-";
   }
 
   function renderAll(){
@@ -375,10 +420,10 @@
       [list.length,"기간 내 기록",""],[avgStr(list,"funcLevel",1),"평균 기능부담",""],
       [avgStr(list,"anxietyLevel",0),"평균 불안도","color:#d97706"],[avgStr(list,"stressLevel",0),"평균 스트레스","color:#0d9488"],
       [avgStr(list,"fatigueLevel",0),"평균 피로도","color:#2563eb"],[list.filter(function(l){return (l.maxRisk||0)>=3;}).length,"안전 신호(≥3)","color:var(--red)"],
-      [nightL.length?medO+"/"+nightL.length:"-","취침약 복용",""],[napTxt,"낮잠",""]
+      [nightL.length?medO+"/"+nightL.length:"-","취침약 복용",""],[avgStr(nightL,"realSleepHours",0.1,"h"),"평균 수면",""],[napTxt,"낮잠",""]
     ];
     $("kpiBox").innerHTML=kpis.map(function(k){
-      return '<div class="kpi"><span class="kn" style="'+k.slice(2,3).shift()+'">'+k.slice(0,1).shift()+'</span><span class="kl">'+k.slice(1,2).shift()+'</span></div>';
+      return '<div class="kpi"><span class="kn" style="'+k[2]+'">'+k[0]+'</span><span class="kl">'+k[1]+'</span></div>';
     }).join("");
 
     var snaps=list.filter(function(l){return l.type!=="하루 끝";}).slice(0,12).reverse();
@@ -387,7 +432,7 @@
       var w=320,h=110,pL=32,pR=10,pY=12,pw=w-pL-pR,ph=h-pY*2,sx=snaps.length>1?pw/(snaps.length-1):0;
       var gy=function(v){return pY+ph-(Math.max(0,Math.min(5,v))/5)*ph;};
       var lines="",pts={f:[],a:[],s:[],t:[],r:[]},cols={f:"#7c3aed",a:"#d97706",s:"#0d9488",t:"#2563eb",r:"#dc2626"};
-      [5,3,1,0].forEach(function(v){var y=gy(v).toFixed(1);lines+='<line x1="'+pL+'" y1="'+y+'" x2="'+(w-pR)+'" y2="'+y+'" stroke="#e4dcfb" stroke-dasharray="3 3"/><text x="4" y="'+(Number(y)+3)+'" font-size="8" fill="#645c84">'+v+'단계</text>';});
+      [5,4,3,2,1,0].forEach(function(v){var y=gy(v).toFixed(1);lines+='<line x1="'+pL+'" y1="'+y+'" x2="'+(w-pR)+'" y2="'+y+'" stroke="#e4dcfb" stroke-dasharray="3 3"/><text x="4" y="'+(Number(y)+3)+'" font-size="8" fill="#645c84">'+v+'단계</text>';});
       snaps.forEach(function(s,i){
         var x=(snaps.length>1?pL+i*sx:pL+pw/2).toFixed(1);
         pts.f.push(x+","+gy(s.funcLevel||1).toFixed(1)); pts.a.push(x+","+gy(s.anxietyLevel||0).toFixed(1));
@@ -405,7 +450,7 @@
     $("cogBox").innerHTML=cItems.map(function(n){return '<div class="brow"><span class="bname">'+n+'</span><div class="btrk"><div class="bfil" style="width:'+Math.round(cMap[n]/cMax*100)+'%"></div></div><span style="width:28px;text-align:right;font-weight:700">'+cMap[n]+'회</span></div>';}).join("");
 
     var tod=[{l:"새벽(0-6)",c:0},{l:"오전(6-12)",c:0},{l:"오후(12-18)",c:0},{l:"밤(18-24)",c:0}];
-    list.forEach(function(l){if(l.type==="하루 끝")return;var h=new Date(l.ts||Date.now()).getHours();var b=h<6?tod.slice(0,1).shift():h<12?tod.slice(1,2).shift():h<18?tod.slice(2,3).shift():tod.slice(3,4).shift();b.c++;});
+    list.forEach(function(l){if(l.type==="하루 끝")return;var h=new Date(l.ts||Date.now()).getHours();var b=h<6?tod[0]:h<12?tod[1]:h<18?tod[2]:tod[3];b.c++;});
     $("todBox").innerHTML=tod.map(function(t){return '<div class="todc"><div style="font-size:13px;color:var(--pd)">'+t.c+'건</div><div style="font-size:10px;color:var(--sub)">'+t.l+'</div></div>';}).join("");
 
     $("logList").innerHTML=list.map(function(l){
@@ -415,6 +460,7 @@
         '<button type="button" class="abtn del" data-act="del" data-id="'+esc(l.id)+'">삭제</button></div></div><div>'+
         (l.cog?'<span class="badge">인지: '+esc(l.cog)+'</span>':"")+
         (l.mood?'<span class="badge">상태: '+esc(l.mood)+'</span>':"")+
+        (l.sleepSummary?'<span class="badge">🛏 '+esc(l.sleepSummary)+'</span>':"")+
         (l.body?'<span class="badge">'+(isN?"신체·수면: ":"💤 ")+esc(l.body)+'</span>':"")+
         (l.safety?'<span class="badge '+((l.maxRisk||0)>=3?"warn":"")+'">'+esc(l.safety)+'</span>':"")+
         (l.routine?'<span class="badge">'+esc(l.routine)+'</span>':"")+'</div></div>';
@@ -423,8 +469,18 @@
 
   function init(){
     buildUI();
+    loadSleepGoal();
     setInterval(function(){$("nowClock").textContent=new Date().toLocaleString("ko-KR");},1000);
     $("nowClock").textContent=new Date().toLocaleString("ko-KR");
+
+    var autoGoalHours=function(){
+      var d=diffHours($("gBed").value,$("gWake").value);
+      if(d!==null)$("gHours").value=d;
+      updateSleepCalc();
+    };
+    $("gBed").onchange=autoGoalHours; $("gWake").onchange=autoGoalHours;
+    $("gHours").oninput=updateSleepCalc;
+    $("rBed").onchange=updateSleepCalc; $("rWake").onchange=updateSleepCalc;
 
     document.addEventListener("click",function(e){
       var t=e.target;
@@ -463,6 +519,9 @@
           editNightId=id;
           document.querySelectorAll("#rToggles .tcard").forEach(function(c){setToggle(c,(item.routineMap&&item.routineMap[c.getAttribute("data-name")])||"X");});
           setChips("bodyChips",String(item.body||"").split(",").map(function(s){return s.trim();}));
+          $("gBed").value=item.gBed||"";$("gWake").value=item.gWake||"";$("gHours").value=item.gHours!=null?item.gHours:"";
+          $("rBed").value=item.rBed||"";$("rWake").value=item.rWake||"";
+          updateSleepCalc();
           $("nightReview").value=item.review||"";$("nEditTime").textContent=item.time;$("nEditBar").style.display="flex";$("btnSaveNight").textContent="수정 내용 저장";
           switchView("night");window.scrollTo({top:0,behavior:"smooth"});
         }else{
@@ -516,7 +575,7 @@
         body:napStr,napTime:nt,napDuration:nd,note:note,routine:note?"메모: "+note:""};
       if(editSnapId){
         var idx=arr.findIndex(function(l){return l.id===editSnapId;});
-        if(idx!==-1){var old=arr.slice(idx,idx+1).shift();obj.ts=old.ts;obj.time=old.time;arr.splice(idx,1,obj);}
+        if(idx!==-1){var old=arr[idx];obj.ts=old.ts;obj.time=old.time;arr.splice(idx,1,obj);}
       }else{arr.unshift(obj);}
       setS(LS_LOGS,JSON.stringify(arr));
       var wasEdit=!!editSnapId; resetSnap(); renderAll();
@@ -530,19 +589,32 @@
     $("btnSaveNight").onclick=async function(){
       var rMap={}, rList=[];
       document.querySelectorAll("#rToggles .tcard").forEach(function(c){var n=c.getAttribute("data-name"),st=c.getAttribute("data-state")||"X";rMap[n]=st;rList.push(n+" "+st);});
-      var body=chipsVal("bodyChips").join(", "), rev=$("nightReview").value.trim(), now=new Date(), timeStr=now.toLocaleString("ko-KR");
+      var gBed=$("gBed").value, gWake=$("gWake").value, gHoursRaw=$("gHours").value.trim();
+      var gHours=gHoursRaw!==""&&!isNaN(Number(gHoursRaw))?Number(gHoursRaw):null;
+      var rBed=$("rBed").value, rWake=$("rWake").value, rHours=diffHours(rBed,rWake);
+      if(gBed||gWake||gHours!==null){setS(LS_GOAL,JSON.stringify({gBed:gBed,gWake:gWake,gHours:gHoursRaw}));}
+
+      var goalParts=[]; if(gBed||gWake)goalParts.push((gBed||"?")+"~"+(gWake||"?")); if(gHours!==null)goalParts.push(gHours+"h");
+      var realParts=[]; if(rBed||rWake)realParts.push((rBed||"?")+"~"+(rWake||"?")); if(rHours!==null)realParts.push(rHours+"h");
+      var sleepSum=(goalParts.length?"목표 "+goalParts.join("·"):"")+(goalParts.length&&realParts.length?" / ":"")+(realParts.length?"실제 "+realParts.join("·"):"");
+
+      var bodyTags=chipsVal("bodyChips").join(", ");
+      var bodyOut=[sleepSum?"수면("+sleepSum+")":"",bodyTags].filter(Boolean).join(" · ");
+      var rev=$("nightReview").value.trim(), now=new Date(), timeStr=now.toLocaleString("ko-KR");
       var routine=rList.join(", ")+(rev?" | 회고: "+rev:"");
-      var arr=logs(), obj={id:editNightId||uid(),type:"하루 끝",ts:now.getTime(),time:timeStr,body:body,routine:routine,routineMap:rMap,review:rev,maxRisk:0};
+      var arr=logs(), obj={id:editNightId||uid(),type:"하루 끝",ts:now.getTime(),time:timeStr,body:bodyTags,
+        sleepSummary:sleepSum,gBed:gBed,gWake:gWake,gHours:gHours,rBed:rBed,rWake:rWake,realSleepHours:rHours,
+        routine:routine,routineMap:rMap,review:rev,maxRisk:0};
       if(editNightId){
         var idx=arr.findIndex(function(l){return l.id===editNightId;});
-        if(idx!==-1){var old=arr.slice(idx,idx+1).shift();obj.ts=old.ts;obj.time=old.time;arr.splice(idx,1,obj);}
+        if(idx!==-1){var old=arr[idx];obj.ts=old.ts;obj.time=old.time;arr.splice(idx,1,obj);}
       }else{arr.unshift(obj);}
       setS(LS_LOGS,JSON.stringify(arr));
       var wasEdit=!!editNightId; resetNight(); renderAll();
       $("nightStatus").textContent=obj.time+(wasEdit?" — 수정 완료":" — 기기 저장 완료");
       var cfg=parse(getS(LS_CFG),{});
       if(!wasEdit&&cfg.url&&cfg.key){
-        try{await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,cognition:"[하루 끝 회고]",mood:"",body:body,safety:"",routine:routine,profMemo:$("profMemo").value,sooyeonMemo:$("sooMemo").value})});$("nightStatus").textContent=obj.time+" — 시트 저장 완료";}catch(e){}
+        try{await fetch(cfg.url,{method:"POST",body:JSON.stringify({key:cfg.key,cognition:"[하루 끝 회고]",mood:"",body:bodyOut,safety:"",routine:routine,profMemo:$("profMemo").value,sooyeonMemo:$("sooMemo").value})});$("nightStatus").textContent=obj.time+" — 시트 저장 완료";}catch(e){}
       }
     };
 
@@ -552,11 +624,11 @@
       try{
         var res=await fetch(cfg.url+"?key="+encodeURIComponent(cfg.key)), rows=await res.json();
         var parsed=rows.slice(1).reverse().map(function(r){
-          var c=String(r.slice(1,2).shift()||""), m=String(r.slice(2,3).shift()||""), b=String(r.slice(3,4).shift()||""), sf=String(r.slice(4,5).shift()||""), rt=String(r.slice(5,6).shift()||""), dt=new Date(r.slice(0,1).shift());
+          var c=String(r[1]||""), m=String(r[2]||""), b=String(r[3]||""), sf=String(r[4]||""), rt=String(r[5]||""), dt=new Date(r[0]);
           var isN=c.indexOf("하루 끝")!==-1, fM=m.match(/(\d)단계:/), aM=m.match(/불안 (\d)단계/), sM=m.match(/스트레스 (\d)단계/), tM=m.match(/피로도 (\d)단계/);
-          return {id:uid(),type:isN?"하루 끝":"하루 중",ts:isNaN(dt.getTime())?Date.now():dt.getTime(),time:isNaN(dt.getTime())?String(r.slice(0,1).shift()||""):dt.toLocaleString("ko-KR"),
-            cog:c.replace("[하루 중] ","").replace("[하루 끝 회고]",""),mood:m,funcLevel:fM?Number(fM.slice(1,2).shift()):null,
-            anxietyLevel:aM?Number(aM.slice(1,2).shift()):null,stressLevel:sM?Number(sM.slice(1,2).shift()):null,fatigueLevel:tM?Number(tM.slice(1,2).shift()):null,
+          return {id:uid(),type:isN?"하루 끝":"하루 중",ts:isNaN(dt.getTime())?Date.now():dt.getTime(),time:isNaN(dt.getTime())?String(r[0]||""):dt.toLocaleString("ko-KR"),
+            cog:c.replace("[하루 중] ","").replace("[하루 끝 회고]",""),mood:m,funcLevel:fM?Number(fM[1]):null,
+            anxietyLevel:aM?Number(aM[1]):null,stressLevel:sM?Number(sM[1]):null,fatigueLevel:tM?Number(tM[1]):null,
             body:b,safety:sf,routine:rt,maxRisk:0};
         });
         setS(LS_LOGS,JSON.stringify(parsed));renderAll();$("snapStatus").textContent=parsed.length+"건 불러오기 완료";
